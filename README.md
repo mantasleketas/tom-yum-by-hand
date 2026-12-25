@@ -1,12 +1,12 @@
 # Tom Yum, By Hand
 
-A first-person cooking lesson in the browser. You cook one pot of tom yum goong in 15 guided steps, clear or creamy, and each step explains why it is done.
+A first-person cooking lesson in the browser. You cook one pot of tom yum goong, clear or creamy. A card suggests what to do next and explains why, but you are free to do things in any order.
 
 ![The finished bowl](screenshots/finished-bowl.jpg)
 
-| Tearing a makrut leaf | Cooking the prawns |
+| Washing hands | Creamy broth |
 | --- | --- |
-| ![Makrut leaf](screenshots/makrut-leaf.jpg) | ![The pot](screenshots/pot.jpg) |
+| ![Washing hands](screenshots/washing-hands.jpg) | ![The pot](screenshots/pot.jpg) |
 
 ## Run it
 
@@ -22,8 +22,9 @@ Then open <http://localhost:8000>. You need an internet connection, because thre
 
 | Input | Action |
 | --- | --- |
-| Mouse | Look around, pick up and use things |
-| Hold and drag | Peel, tear, pound, stir and pour |
+| Click | Pick up, put down or use whatever you point at |
+| Hold and drag | Peel, tear, pound, stir, pour and wash |
+| Right click or Q | Put it down, or step back |
 | A / D or left / right | Walk along the table |
 | W / S or up / down | Lean in over the pot or table, and back |
 | Esc | Pause |
@@ -36,7 +37,8 @@ It also has touch controls for phones.
 | --- | --- |
 | `index.html` | Page, menu and styles |
 | `main.js` | Start-up, input, on-screen text and the game loop |
-| `lesson.js` | The 15 cooking steps |
+| `lesson.js` | Everything your hands can do |
+| `guide.js` | The suggestions, tasting and final verdict |
 | `engine.js` | Hands, tools, camera, heat and cooking |
 | `kitchen.js` | The room, pots, bowls and tools |
 | `food.js` | Shapes and surfaces of the ingredients |
