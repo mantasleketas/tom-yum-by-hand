@@ -1,15 +1,16 @@
 // Renderer: one sun with a tight shadow, image-based fill light, and a lean post chain (contact shading, depth of field, glow, film curve).
 import * as THREE from 'three';
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-// 8-tap soft shadow in place of three's 17 taps
+// contact-hardening shadow: look for what blocks the sun, then blur by how far away it is. shadowRadius carries texels of blur per unit of depth
 { const c = THREE.ShaderChunk.shadowmap_pars_fragment, a = c.indexOf('#if defined( SHADOWMAP_TYPE_PCF )'), b = c.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )'); if (a > 0 && b > a) THREE.ShaderChunk.shadowmap_pars_fragment = c.slice(0, a) + `#if defined( SHADOWMAP_TYPE_PCF )
- vec2 tx=vec2(1.)/shadowMapSize*shadowRadius; shadow=0.; for(int i=0;i<8;i++){ float r_=sqrt((float(i)+.5)*.125),a_=float(i)*2.39996; shadow+=texture2DCompare(shadowMap,shadowCoord.xy+vec2(cos(a_),sin(a_))*r_*tx,shadowCoord.z); } shadow*=.125;
+ vec2 tx=vec2(1.)/shadowMapSize; float zb=0.,nb=0.; for(int i=0;i<7;i++){ float r_=sqrt((float(i)+.4)/7.)*min(14.,shadowRadius*.075),a_=float(i)*2.39996+.7; float d_=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+vec2(cos(a_),sin(a_))*r_*tx)); if(d_<shadowCoord.z){ zb+=d_; nb+=1.; } }
+ if(nb<.5) shadow=1.; else { float w_=clamp((shadowCoord.z-zb/nb)*shadowRadius,1.3,17.), ph_=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*1.1; shadow=0.; for(int i=0;i<12;i++){ float r_=sqrt((float(i)+.5)/12.),a_=float(i)*2.39996+ph_; shadow+=texture2DCompare(shadowMap,shadowCoord.xy+vec2(cos(a_),sin(a_))*r_*w_*tx,shadowCoord.z); } shadow/=12.; }
 ` + c.slice(b); }
 export function makeRenderer(canvas) {
   const R = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.NoToneMapping; R.info.autoReset = true;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, .02, 12); scene.add(cam);
   const sun = new THREE.DirectionalLight(0xfff0d6, 3.6), dir = V(.62, 1.25, -.72).normalize(); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0002; sun.shadow.normalBias = .0012; sun.shadow.radius = 3.2; const sc = sun.shadow.camera; sc.near = .1; sc.far = 4; scene.add(sun, sun.target);
-  const focus = (p, s) => { const t = s / 1024; const x = Math.round(p.x / t) * t, z = Math.round(p.z / t) * t; sun.target.position.set(x, p.y, z); sun.position.set(x, p.y, z).addScaledVector(dir, 2); if (Math.abs(sc.right - s) > .02) { sc.left = -s; sc.right = s; sc.top = s; sc.bottom = -s; sc.updateProjectionMatrix(); } };
+  const focus = (p, s) => { const t = s / 1024; const x = Math.round(p.x / t) * t, z = Math.round(p.z / t) * t; sun.target.position.set(x, p.y, z); sun.position.set(x, p.y, z).addScaledVector(dir, 2); if (Math.abs(sc.right - s) > .02) { sc.left = -s; sc.right = s; sc.top = s; sc.bottom = -s; sc.updateProjectionMatrix(); sun.shadow.radius = .075 * (sc.far - sc.near) / (2 * s) * 2048; } };
   const fill = new THREE.HemisphereLight(0xeaf2ff, 0xb09a80, .75); scene.add(fill);
   const HF = THREE.HalfFloatType, main = new THREE.WebGLRenderTarget(4, 4, { type: HF, samples: 2 }); main.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
   const rt = () => new THREE.WebGLRenderTarget(4, 4, { type: HF, depthBuffer: false }), h1 = rt(), h2 = rt(), q1 = rt(), q2 = rt(), aoT = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });

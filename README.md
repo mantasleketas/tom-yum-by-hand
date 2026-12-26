@@ -1,6 +1,6 @@
 # Tom Yum, By Hand
 
-A first-person cooking lesson in the browser. You cook one pot of tom yum goong, clear or creamy. A card suggests what to do next and explains why, but you are free to do things in any order.
+A first-person cooking lesson in the browser. You cook one pot of tom yum goong, clear or creamy. A card suggests what to do next and explains why, but you are free to do things in any order. Pick up any bowl or pot, tip it, cut things wherever you like, and make a mess. When something goes wrong, the card shows the quickest way to fix it.
 
 ![The finished bowl](screenshots/finished-bowl.jpg)
 
@@ -22,8 +22,9 @@ Then open <http://localhost:8000>. You need an internet connection, because thre
 
 | Input | Action |
 | --- | --- |
-| Click | Pick up, put down or use whatever you point at |
-| Hold and drag | Peel, tear, pound, stir, pour and wash |
+| Click | Pick up, put down or use whatever you point at, including bowls and pots |
+| Hold | Tip a bowl, pour a bottle, peel, tear, pound, stir, scrub |
+| Scroll, or Z / X | Turn the cleaver before you cut |
 | Right click or Q | Put it down, or step back |
 | A / D or left / right | Walk along the table |
 | W / S or up / down | Lean in over the pot or table, and back |
