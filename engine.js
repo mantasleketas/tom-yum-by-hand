@@ -42,7 +42,7 @@ const bendAt = (s, ck) => { const ar = lerp(1.35, 4.4, sst(.1, 1, ck)), Rr = ler
 export const CUTS = ['stalk', 'lg', 'galk', 'gal', 'shal', 'shp', 'chi', 'chb', 'mus', 'lim', 'mk', 'mkh', 'cor', 'pm', 'prawn', 'ph'];
 /** split body b by the world plane n.p = d. Gives the two new bodies, or null when the blade misses */
 export function cutBody(b, n, d) {
-  if (!CUTS.includes(b.kind)) return null; const nl = irot(b.q, n[0], n[1], n[2], [0, 0, 0]), dl = d - V3(n, b.p), sh = b.sh || { base: b.s.map(s => [...s]), pl: [] }; const sides = [1, -1].map(g => { const p = [nl[0] * g, nl[1] * g, nl[2] * g, dl * g]; return { g, p, r: solve(sh.base, [...sh.pl, p], nl) }; }); if (sides.some(q => !q.r)) return null; const tot = sides[0].r.vol + sides[1].r.vol; if (sides.some(q => q.r.vol / tot < (b.kind === 'galk' || b.kind === 'stalk' ? .006 : .04))) return null;
+  if (!CUTS.includes(b.kind)) return null; const nl = irot(b.q, n[0], n[1], n[2], [0, 0, 0]), dl = d - V3(n, b.p), sh = b.sh || { base: b.s.map(s => [...s]), pl: [] }; const sides = [1, -1].map(g => { const p = [nl[0] * g, nl[1] * g, nl[2] * g, dl * g]; return { g, p, r: solve(sh.base, [...sh.pl, p], nl) }; }); if (sides.some(q => !q.r)) return null; const tot = sides[0].r.vol + sides[1].r.vol; if (sides.some(q => q.r.vol / tot < (b.kind === 'galk' || b.kind === 'stalk' ? .006 : .015))) return null;
   const out = [[], []], L = new THREE.Matrix4(), dup = [];
   for (const p of b.parts) {
     if (p.loc) L.copy(p.loc); else L.makeTranslation(...(b.off || [0, 0, 0]).map(v => -v)); const e = L.elements, np = [0, 4, 8].map(i => nl[0] * e[i] + nl[1] * e[i + 1] + nl[2] * e[i + 2]), dp = dl - nl[0] * e[12] - nl[1] * e[13] - nl[2] * e[14], k = sizeOf(p.kind, p.A[3]), loc = L.clone(); const both = f => { const z = P.get(p.kind, p.A); if (!z) return false; z.C.set(p.C); z.nc = p.nc; z.o = p.o; dup.push(z); if (!f(p, z)) return false; out[0].push([p, loc]); out[1].push([z, loc]); return true; };
@@ -252,9 +252,12 @@ export const project = s => { t1.set(s.x, s.y + (s.h || .05) * .5 + .045, s.z).p
 /* ---------- frame ---------- */
 export const kin = { on: false, a: [0, 0, 0], b: [0, 0, 0], r: .02, v: [0, 0, 0] }; W.kin.push(kin); const kp = V();
 export const setKin = (a, b, r, dt) => { kin.v = [(a.x - kp.x) / dt, (a.y - kp.y) / dt, (a.z - kp.z) / dt].map(v => clamp(v, -1.5, 1.5)); if (!kin.on) kin.v = [0, 0, 0]; kin.on = true; kp.copy(a); kin.a = a.toArray(); kin.b = b.toArray(); kin.r = r; };
+/** an upright wall that pushes loose food along: the blade, or the edge of a hand. Call again every frame while it moves */
+const mkWall = () => { const k = { on: false, wall: .035, a: [0, 0, 0], b: [0, 0, 0], r: .002, v: [0, 0, 0] }; W.kin.push(k); return k; };
+export const walls = [mkWall(), mkWall()], setWall = (k, a, b, r, dt) => { k.v = k.on ? [0, 1, 2].map(i => clamp(((i === 1 ? 0 : a.getComponent(i) + b.getComponent(i) - k.a[i] - k.b[i]) / 2) / dt, -.9, .9)) : [0, 0, 0]; k.on = true; k.a = a.toArray(); k.b = b.toArray(); k.r = r; W.wakeNear((a.x + b.x) / 2, a.y, (a.z + b.z) / 2, .085); };
 export const onFrame = [];
 export function tick(dt) {
-  S.T += dt; F_++; for (const g of [...tasks]) if (tasks.has(g) && g.next(dt).done) tasks.delete(g); W.step(Math.min(dt, .045), clamp(Math.ceil(dt / .0062), 3, 7));
+  S.T += dt; S.dt = dt; F_++; for (const g of [...tasks]) if (tasks.has(g) && g.next(dt).done) tasks.delete(g); W.step(Math.min(dt, .045), clamp(Math.ceil(dt / .0062), 3, 7));
   camera(dt); poseHand(R, dt); poseHand(L, dt); chem(dt); for (let i = items.length - 1; i >= 0; i--) { const b = items[i]; if (b.p[1] < -.5) { drop(b); continue; } if (b.p[1] < .5 && !b.floor) { b.floor = b.bad = true; S.fell = b; } if (b.dirty) { drawBody(b); b.dirty = false; } } for (const f of onFrame) f(dt);
   const u = H.u; u.uDirt.value += ((S.raw ? .8 : 0) - u.uDirt.value) * Math.min(1, dt * 1.5); u.uFoam.value = S.foam; u.uWet.value = Math.max(S.raw ? .5 : 0, S.wetH); S.wetH = Math.max(0, S.wetH - dt * .03); fx(dt); S.move *= .0;
 }

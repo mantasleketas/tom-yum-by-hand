@@ -187,8 +187,14 @@ export const KIND = {
 export const shellC = i => { const s = .02 + (i + .64) * .155, ar = 1.35, R = .066 / ar, t = ar * (s - .5); return [Math.sin(t) * R, Math.cos(t) * R - R * Math.cos(ar / 2) * .55 - R * .45, 0]; };
 /* ---------- instanced store ---------- */
 const PL0 = new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1]), RNG0 = new Float32Array([-1, 2, ...Array(14).fill(0)]);
-/** add a cut to a piece: keep the side where n.p <= d (piece frame). False if it is already cut four times */
-export function addPlane(p, n, d) { if (p.nc > 3) return false; p.C.set([n[0], n[1], n[2], d], p.nc * 4); p.nc++; const S = KIND[p.kind].smp; if (S) { const z = sizeOf(p.kind, p.A[3]), C = p.C, o = [0, 0, 0]; let q = 0; for (const v of S) { const x = v[0] * z, y = v[1] * z, w = v[2] * z; let ok = 1; for (let i = 0; i < 16; i += 4) if (C[i] * x + C[i + 1] * y + C[i + 2] * w > C[i + 3]) { ok = 0; break; } if (ok) { o[0] += x; o[1] += y; o[2] += w; q++; } } if (q) p.o = o.map(v => v / q); } return true; }
+/** a piece has room for four cut faces. When a new cut takes away an older face (slicing on and on from one end), that older one is forgotten */
+function roomFor(p, n, d) {
+  if (p.nc < 4) return true; const S = KIND[p.kind].smp; if (!S) return false; const z = sizeOf(p.kind, p.A[3]), C = p.C, only = [0, 0, 0, 0]; let left = 0;
+  for (const v of S) { const x = v[0] * z, y = v[1] * z, w = v[2] * z; if (n[0] * x + n[1] * y + n[2] * w > d) continue; let k = -1, m = 0; for (let i = 0; i < 4; i++) if (C[i * 4] * x + C[i * 4 + 1] * y + C[i * 4 + 2] * w > C[i * 4 + 3]) { k = i; m++; } if (!m) left++; else if (m === 1) only[k]++; }
+  const i = only.indexOf(Math.min(...only)); if (only[i] > left * .04) return false; p.C.copyWithin(i * 4, (i + 1) * 4, 16); p.C.set([0, 0, 0, 1], 12); p.nc = 3; return true;
+}
+/** add a cut to a piece: keep the side where n.p <= d (piece frame). False if it already has four faces that all still matter */
+export function addPlane(p, n, d) { if (!roomFor(p, n, d)) return false; p.C.set([n[0], n[1], n[2], d], p.nc * 4); p.nc++; const S = KIND[p.kind].smp; if (S) { const z = sizeOf(p.kind, p.A[3]), C = p.C, o = [0, 0, 0]; let q = 0; for (const v of S) { const x = v[0] * z, y = v[1] * z, w = v[2] * z; let ok = 1; for (let i = 0; i < 16; i += 4) if (C[i] * x + C[i + 1] * y + C[i + 2] * w > C[i + 3]) { ok = 0; break; } if (ok) { o[0] += x; o[1] += y; o[2] += w; q++; } } if (q) p.o = o.map(v => v / q); } return true; }
 export class Pieces {
   constructor(scene) {
     this.k = {}; const M = new THREE.Matrix4().makeScale(0, 0, 0);

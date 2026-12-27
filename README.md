@@ -24,6 +24,7 @@ Then open <http://localhost:8000>. You need an internet connection, because thre
 | --- | --- |
 | Click | Pick up, put down or use whatever you point at, including bowls and pots |
 | Hold | Tip a bowl, pour a bottle, peel, tear, pound, stir, scrub |
+| Drag on the board | Sweep the pieces together with your hand or the cleaver. With the cleaver, click a bowl and they slide in |
 | Scroll, or Z / X | Turn the cleaver before you cut |
 | Right click or Q | Put it down, or step back |
 | A / D or left / right | Walk along the table |
