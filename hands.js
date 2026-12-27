@@ -100,7 +100,7 @@ const poseOf = q => typeof q === 'string' ? POSES[q] : q, mix = (a, b, k) => Arr
 export const mixPose = (a, b, k) => mix(poseOf(a), poseOf(b), k);
 export function claw(r) { let i = 0; while (i < CLAW.length - 2 && r > CLAW[i + 1][0]) i++; const a = CLAW[i], b = CLAW[i + 1], k = Math.min(1, Math.max(0, (r - a[0]) / (b[0] - a[0]))); return { p: mix(a[1], b[1], k), q: new THREE.Quaternion(...a[2]).slerp(new THREE.Quaternion(...b[2]), k), pose: mix(a[3], b[3], k) }; }
 // rolled-up cotton sleeve that hides where the forearm ends
-const sleeveG = new THREE.LatheGeometry([[.044, .195], [.046, .165], [.049, .160], [.052, .166], [.052, .205], [.049, .212], [.050, .26], [.055, .40], [.060, .56]].map(q => new THREE.Vector2(...q)), 36).rotateX(Math.PI / 2).scale(1, .84, 1);
+const sleeveG = new THREE.LatheGeometry([[.044, .195], [.046, .165], [.049, .160], [.052, .166], [.052, .205], [.049, .212], [.050, .26], [.055, .40], [.060, .56], [.063, .74], [.067, 1.05]].map(q => new THREE.Vector2(...q)), 36).rotateX(Math.PI / 2).scale(1, .84, 1);
 { const q = sleeveG.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), a = Math.atan2(y, x), w = 1 + .035 * Math.sin(a * 3 + z * 60) * Math.min(1, (z - .15) * 12); q.setX(i, x * w); q.setY(i, y * w); } sleeveG.computeVertexNormals(); }
 const sleeveM = new THREE.MeshStandardMaterial({ color: 0x24364d, roughness: .95, side: THREE.DoubleSide });
 /* ---------- touch: hands, fingers and handles as capsules ---------- */

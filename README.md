@@ -25,7 +25,10 @@ Then open <http://localhost:8000>. You need an internet connection, because thre
 | Input | Action |
 | --- | --- |
 | Click | Pick up, put down or use whatever you point at, including bowls and pots |
-| Hold | Tip a bowl, pour a bottle, peel, tear, pound, stir, scrub |
+| Hold | Tip a bowl, pour a bottle, peel, tear, pound, stir, scrub. Move while you pour to pour a line |
+| Hold on food | Your left hand hangs over the pile. Let go to take a handful |
+| Click the tap | It runs until you turn it off. Hold a pot, bowl or the jug under it to fill it |
+| Click the fridge, or the Fridge button | Spare food in labelled tubs. Click a tub to refill its bowl |
 | Drag on the board | Sweep the pieces together with your hand or the cleaver. With the cleaver, click a bowl and they slide in |
 | Scroll, or Z / X | Turn the cleaver before you cut |
 | Right click or Q | Put it down, or step back |
