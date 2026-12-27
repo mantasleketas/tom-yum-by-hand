@@ -4,6 +4,8 @@ A first-person cooking lesson in the browser. You cook one pot of tom yum goong,
 
 ![The finished bowl](screenshots/finished-bowl.jpg)
 
+![Chopping lemongrass](screenshots/chopping.jpg)
+
 | Washing hands | Creamy broth |
 | --- | --- |
 | ![Washing hands](screenshots/washing-hands.jpg) | ![The pot](screenshots/pot.jpg) |

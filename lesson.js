@@ -1,6 +1,7 @@
 // The kitchen as a free place: anything can be picked up, used and combined at any time. guide.js only suggests what to do next.
 import { THREE, V, clamp, lerp, rnd, KIND, shellC, sizeOf, TOP, sfx, foodMat, withR, blob, sst, $, G, scene, cam, W, K, P, BY, S, items, item, drop, detach, inside, pots, spots, steam, spray, stream, R, L, PALM_UP, pinchAt, meet, T, setTool, tipOf, tTo, liqCol, glide, rest, both, hTo, take, put, grab, spill, release, holdIn, view, shot, pick, project, onTable, facing, nearItem, body, kin, setKin, touch, stalkOf, combo, prawnBody, addLiquid, strength, isShell, cutBody, CUTS as CUTK, lookAt, place, spillAt, pud, drawPud, grime, LQ, poseTool, fires, walls, setWall } from './engine.js';
 import { level } from './sound.js';
+import { claw, minGap } from './hands.js';
 import { leafW, LEAF } from './food.js';
 import { next, result, taste } from './guide.js';
 export const X = K.v, B = K.B, st = pots.stock, so = pots.soup, se = pots.serve, onBoardV = { get x() { return B.x; }, get z() { return B.z; }, y: BY - .01, r: .175, h: .09 }, trayV = { get x() { return K.tray.x; }, get z() { return K.tray.z; }, y: TOP - .01, r: .17, h: .05 }, moV = { get x() { return K.mortar.x; }, get z() { return K.mortar.z; }, get y() { return K.mortar.y - .01; }, r: .07, h: .09 }, sv = X.serve;
@@ -19,7 +20,7 @@ function leave(zone) { if (S.back) { S.back = false; return true; } if (AWAY.som
 const enter = (zone, back) => { mode = { zone }; UI.back = back; S.back = false; }, exit = () => { mode = null; UI.back = ''; UI.hint = ''; UI.prog = -1; kin.on = walls[0].on = walls[1].on = false; };
 const near = n => { const s = spots[n]; if (!s) return; if (view.shot && Math.abs(s.x - view.shot.t.x) > .25) shot(null); if (!view.shot && Math.abs(s.x - body.x) > .28) view.walk = clamp(s.x + (s.x < body.x ? .08 : -.08), -1.5, 1.4); };
 export const POT = (s, close) => shot(V(s.x + .01, s.v.y + s.v.h + (close ? .24 : .30), s.z + (close ? .15 : .21)), V(s.x, s.level + .005, s.z - .005), close ? 46 : 48, .3);
-const BOARD = () => shot(V(B.x + .005, BY + .33, B.z + .22), V(B.x - .012, BY, B.z - .008), 43, .35);
+const BOARD = () => shot(V(B.x - .045, BY + .36, B.z + .19), V(B.x - .012, BY, B.z - .008), 43, .35);
 const push = (dt, secs) => S.press ? dt / secs * .75 + Math.min(S.move, 90) * .0019 / secs : 0;
 
 /* ---------- main loop: what is under the pointer decides what happens ---------- */
@@ -123,7 +124,7 @@ function flick(rg, kind) { const p = rg.parts.find(q => q.kind === kind), m = ne
 /** a prawn in both hands. Whatever part the pointer is on is the part the fingers take */
 function* prawnMode(b) {
   enter('shells', 'Put the prawn down'); S.raw = true; R.carry = false; const c = V(X.shells.x, TOP + .165, X.shells.z + .045), k = sizeOf('pm', b.parts[0].A[3]), rg = rig(detach(b).map(p => (p.loc = null, p)), V(...b.p), new THREE.Quaternion(...b.q), k), pm = rg.parts.find(p => p.kind === 'pm'), q0 = rg.q.clone(), c0 = rg.c.clone(), q1 = eul(.12, Math.PI, 0); shot(V(c.x, c.y + .20, c.z + .22), V(c.x, c.y - .012, c.z), 34, .5); body.x = .33;
-  const hR = V(-.047, -.010, 0), hL = V(.024, 0, 0), pull = V(); const hands = () => { if (!R.tool) pinchAt(R, rg.at(hR.x, hR.y, hR.z).add(pull)); pinchAt(L, rg.at(hL.x, hL.y, hL.z)); }; R.h.pose = L.h.pose = 'pinch'; R.idle = L.idle = false; L.p.set(c.x - .1, c.y - .15, c.z + .12); duo(); const r0 = R.roll;
+  const hR = V(-.047, -.010, 0), hL = V(.024, 0, 0), pull = V(); const hands = () => { if (!R.tool) pinchAt(R, rg.at(hR.x, hR.y, hR.z).add(pull)); pinchAt(L, rg.at(hL.x, hL.y, hL.z)); }; R.h.pose = L.h.pose = 'pinchW'; R.idle = L.idle = false; L.p.set(c.x - .1, c.y - .15, c.z + .12); duo(); const r0 = R.roll;
   yield* glide(.7, e => { rg.c.lerpVectors(c0, c, e); rg.q.slerpQuaternions(q0, q1, e); R.roll = lerp(r0, -1.5, e); R.pitch = L.pitch = .05; L.roll = -1.5; rg.draw(); hands(); });
   const bent = V(), find = () => { const n = V(0, 0, 1).applyQuaternion(rg.q), q = facing(rg.c, n).sub(rg.c).applyQuaternion(rg.q.clone().invert()).divideScalar(k); let best = null, bd = .013; const t = (n, x, y, r) => { const d = Math.hypot(q.x - x, q.y - y) - r; if (d < bd) { bd = d; best = n; bent.set(x, y, 0); } }; if (rg.has('ph')) { t('ph', -.044, -.013, .011); t('ph', -.056, -.021, .010); t('ph', -.066, -.027, .006); } for (let i = 0; i <= 20; i++) { const s = i / 20, [x, y] = along(s), j = clamp(Math.floor((s - .02) / .155), 0, 4); t(s > .97 && rg.has('pt') ? 'pt' : rg.has('ps' + j) ? 'ps' + j : 'pm', x, y, .008); } if (rg.has('pt')) { const [x, y] = along(1.14); t('pt', x, y, .008); } return best; };
   let lk = null, tgt = null, pr = {}, cr = 0, slit = pm.A[0], got = false, fresh = false; const reach = V(), bk = u => { const [x, y] = along(.06 + clamp(u) * .85, .0068 * (1.02 - .72 * Math.max(0, .06 + u * .85 - .12) ** 1.25)); return rg.at(x, y, 0); };
@@ -133,11 +134,11 @@ function* prawnMode(b) {
     // where the working hand goes
     if (T0 === 'ph') reach.set(-.047, -.010, 0); else if (shell) { const [x, y] = along(.02 + (+T0[2] + .55) * .155, .0095); reach.set(x, y, 0); } else if (T0 === 'pt') { const [x, y] = along(1.10); reach.set(x, y, 0); } else if (T0 === 'pm') reach.copy(bent).setY(bent.y + .014); else reach.set(-.055, .012, -.02);
     const left = T0 === 'pt', off = lk || !tgt ? 0 : .005; if (!left) hR.lerp(reach.clone().add(V(0, off, -off)), 1 - Math.exp(-dt * 13)); { const [x, y] = left ? along(1.10) : (T0 === 'ps3' || T0 === 'ps4') && rg.has('pt') ? along(1.10) : along(.86); hL.lerp(V(x, y, 0), 1 - Math.exp(-dt * 9)); if (left) { const [a, d] = along(.25); hR.lerp(V(a, d, 0), 1 - Math.exp(-dt * 9)); } }
-    if (R.tool && lk && lk !== 'pm') { T.knife.an.copy(AN); yield* put(R, .3); R.idle = false; R.h.pose = 'pinch'; duo(); continue; }
+    if (R.tool && lk && lk !== 'pm') { T.knife.an.copy(AN); yield* put(R, .3); R.idle = false; R.h.pose = 'pinchW'; duo(); continue; }
     if (lk === 'pm' && slit < 1) {
       if (!R.tool) { yield* take(R, T.knife, .3); T.knife.an.copy(TIP); yield* tTo(T.knife, bk(slit).add(V(0, .010, 0)), [.62, 0, .42], .3, .03); vein.visible = true; vein.position.copy(rg.c); vein.quaternion.copy(rg.q); vein.scale.setScalar(k); continue; }
       T.knife.raw = true; const d = push(dt, 1.4); slit = Math.min(1, slit + d); pm.A[0] = slit; const q = bk(slit); q.y += .003; setTool(T.knife, q, [.62, 0, lerp(.42, .30, slit)]); if (d && rnd() < .15) sfx.leaf(); UI.prog = slit;
-      if (slit === 1) { yield* glide(.6, e => { vein.position.y = rg.c.y + e * .05; vein.position.x = rg.c.x + e * .02; vein.scale.x = k * (1 - e * .5); setTool(T.knife, q.clone().add(V(e * .02, e * .05, 0)), [.62, 0, .30]); }); vein.visible = false; T.knife.an.copy(AN); yield* put(R, .3); R.idle = false; R.h.pose = 'pinch'; duo(); lk = null; UI.prog = -1; }
+      if (slit === 1) { yield* glide(.6, e => { vein.position.y = rg.c.y + e * .05; vein.position.x = rg.c.x + e * .02; vein.scale.x = k * (1 - e * .5); setTool(T.knife, q.clone().add(V(e * .02, e * .05, 0)), [.62, 0, .30]); }); vein.visible = false; T.knife.an.copy(AN); yield* put(R, .3); R.idle = false; R.h.pose = 'pinchW'; duo(); lk = null; UI.prog = -1; }
     } else if (lk && lk !== 'pm') {
       const n = lk, secs = n === 'ph' ? 1.3 : n === 'pt' ? .9 : .5, p = pr[n] = Math.min(1, pr[n] + push(dt, secs)); UI.prog = p;
       if (n === 'ph') { rg.turn('ph', p * 2.6, -.030, -.008, [-.012 * p ** 3, 0, 0]); pull.set(-.012 * p ** 3 * k, 0, 0).applyQuaternion(rg.q); R.roll = -1.5 - p * .8; if (p > cr) { sfx.crack(); cr += .34; } }
@@ -149,7 +150,7 @@ function* prawnMode(b) {
       }
     } else { UI.prog = -1; R.roll += (-1.5 - R.roll) * Math.min(1, dt * 9); }
     
-    if (R.tool && lk !== 'pm') { vein.visible = slit < 1 && slit > 0; if (tgt !== 'pm') { vein.visible = false; T.knife.an.copy(AN); yield* put(R, .3); R.idle = false; R.h.pose = 'pinch'; duo(); } }
+    if (R.tool && lk !== 'pm') { vein.visible = slit < 1 && slit > 0; if (tgt !== 'pm') { vein.visible = false; T.knife.an.copy(AN); yield* put(R, .3); R.idle = false; R.h.pose = 'pinchW'; duo(); } }
     rg.draw(); hands(); if (!rg.has('ph') && !SHELLS.some(n => rg.has(n)) && slit >= 1 && !lk) { got = true; yield* rest(.35); break; }
   }
   vein.visible = false; T.knife.an.copy(AN); if (R.tool) yield* put(R, .25); if (got) LOG.peeled++; const nb = prawnBody(rg.parts, rg.c.x, rg.c.y, rg.c.z, rg.q.toArray()); L.idle = true; L.arm = R.arm = null; holdIn(R, nb); R.from = 'prawns'; exit(); shot(null); if (got) note('Clean prawn. Put it in the small white bowl.');
@@ -158,7 +159,7 @@ function* prawnMode(b) {
 function* peelRest() {
   enter('*', ''); shot(V(.55, TOP + .58, -.16), V(.52, TOP, -.66), 58, .15); body.x = .5; S.raw = true;
   for (let i = 0; i < 9; i++) {
-    const l = inside(X.prawns, b => b.kind === 'prawn'); if (!l.length || S.back) break; yield* grab(R, l, 1); R.carry = false; const b = R.held.pop(), rg = rig(detach(b).map(p => (p.loc = null, p)), V(...b.p), new THREE.Quaternion(...b.q), sizeOf('pm', b.parts[0].A[3])), c = V(X.shells.x, TOP + .13, X.shells.z + .02), c0 = rg.c.clone(), q0 = rg.q.clone(), q1 = eul(0, Math.PI, 0); R.h.pose = L.h.pose = 'pinch'; L.idle = false; const hd = (x = -.047, y = -.010) => { pinchAt(R, rg.at(x, y, 0)); pinchAt(L, rg.at(.026, 0, 0)); }; duo(); R.roll = L.roll = -1.5; yield* glide(.4, e => { rg.c.lerpVectors(c0, c, e); rg.q.slerpQuaternions(q0, q1, e); rg.draw(); hd(); });
+    const l = inside(X.prawns, b => b.kind === 'prawn'); if (!l.length || S.back) break; yield* grab(R, l, 1); R.carry = false; const b = R.held.pop(), rg = rig(detach(b).map(p => (p.loc = null, p)), V(...b.p), new THREE.Quaternion(...b.q), sizeOf('pm', b.parts[0].A[3])), c = V(X.shells.x, TOP + .13, X.shells.z + .02), c0 = rg.c.clone(), q0 = rg.q.clone(), q1 = eul(0, Math.PI, 0); R.h.pose = L.h.pose = 'pinchW'; L.idle = false; const hd = (x = -.047, y = -.010) => { pinchAt(R, rg.at(x, y, 0)); pinchAt(L, rg.at(.026, 0, 0)); }; duo(); R.roll = L.roll = -1.5; yield* glide(.4, e => { rg.c.lerpVectors(c0, c, e); rg.q.slerpQuaternions(q0, q1, e); rg.draw(); hd(); });
     for (const n of ['ph', ...SHELLS]) if (rg.has(n)) { const s = n === 'ph' ? [-.03, -.008] : shellC(+n[2]); yield* glide(n === 'ph' ? .24 : .12, e => { rg.turn(n, -e * 1.3, s[0], s[1], [n === 'ph' ? -.02 * e : 0, .006 * e, 0]); n === 'ph' ? hd() : hd(s[0], s[1] + .012); R.roll = -1.5 - e * .5; rg.draw(); }); flick(rg, n); n === 'ph' ? sfx.crack() : sfx.tear(); }
     rg.parts.find(p => p.kind === 'pm').A[0] = 1; R.idle = true; const a = rg.c.clone(), t = V(X.peeled.x, X.peeled.y + .075, X.peeled.z); yield* glide(.5, e => { rg.c.lerpVectors(a, t, e); rg.c.y += Math.sin(e * 3.14) * .05; rg.draw(); pinchAt(L, rg.at(.030, .002, 0)); }); prawnBody(rg.parts, t.x, t.y, t.z, rg.q.toArray()); LOG.peeled++; sfx.set(); L.idle = true;
   }
@@ -190,8 +191,18 @@ function* leafMode(b) {
 
 /* ---------- block work: the blade goes where you point ---------- */
 const axis = b => V(1, 0, 0).applyQuaternion(new THREE.Quaternion(...b.q)), onB = f => inside(onBoardV, f), cutPieces = () => onB(b => b.cutUp || ['lg', 'gal', 'shp', 'chb', 'mkh'].includes(b.kind)), aver = () => note(LOG.kn ? 'The cleaver has raw prawn on it.' : 'The cleaver has raw prawn on it, so what it touches needs boiling. Wash it at the sink.', true);
+/** a closed left fist, little finger down, coming in from the left; fistAt puts its lower edge a height above the blade */
+const FIST = new THREE.Quaternion(); { const z = V(-.80, .22, .56).normalize(), y = V(-.5, 0, -.85), x = V().crossVectors(y, z).normalize(); FIST.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, V().crossVectors(z, x), z)); }
+const fistAt = (c, h) => V(-.044, -.012, -.072).applyQuaternion(FIST).negate().add(V(c.x, c.y + h, c.z));
 function* knifeMode() {
-  enter('board', 'Put the cleaver down'); body.x = B.x + .14; BOARD(); if (R.tool !== T.knife) yield* take(R, T.knife); L.idle = false; L.arm = SL; L.h.pose = 'claw'; const c = tipOf(T.knife), p = V(); S.turn = -1.15; let yaw = -.9, flat = 0, t = 0, down = false, mvd = 0, scr = false; const sp = V(); const lp = V(B.x - .14, BY + .09, B.z + .06);
+  enter('board', 'Put the cleaver down'); body.x = B.x + .14; BOARD(); if (R.tool !== T.knife) yield* take(R, T.knife); L.idle = false; L.arm = null; L.free = true; L.fq.copy(L.q); L.el = [.52, .07, .02]; R.el = [.30, .16, .20]; const c = tipOf(T.knife), p = V(); S.turn = -1.15; let yaw = -.9, tl = .1, flat = 0, cr = .008, hov = 1, t = 0, down = false, mvd = 0, scr = false; const sp = V(); const lp = V(B.x - .14, BY + .09, B.z + .06);
+  const cw = V(p.x, 0, p.z), q1 = new THREE.Quaternion(), m4 = new THREE.Matrix4(), UPY = V(0, 1, 0);
+  /* the claw rests on the food with its knuckles against the blade, and goes where the blade goes */
+  const guide = (dt, nb, slow = 1) => {
+    const n = V(Math.sin(yaw), 0, Math.cos(yaw)), d = V(-Math.cos(yaw), 0, Math.sin(yaw)); if (nb) { const o = V(...nb.p).sub(c), s = ['stalk', 'lg', 'galk'].includes(nb.kind) ? axis(nb) : null, den = s ? s.dot(n) : 0; if (Math.abs(den) > .3) o.addScaledVector(s, -o.dot(n) / den); cw.lerp(V(c.x, 0, c.z).addScaledVector(d, clamp(o.dot(d), -.05, .05)), Math.min(1, dt * 14 * slow)); cr += (clamp(nb.p[1] - BY, .006, .024) - cr) * Math.min(1, dt * 10); } else cw.lerp(V(c.x, 0, c.z), Math.min(1, dt * 14 * slow));
+    const off = V(cw.x, 0, cw.z).sub(V(c.x, 0, c.z)); cw.addScaledVector(n, -off.dot(n) * Math.min(1, dt * 24)); hov += ((nb ? clamp(L.v.length() * .10 - .02, 0, .5) : 1) - hov) * Math.min(1, dt * 9);
+    const g = claw(cr), X_ = V().crossVectors(UPY, n); q1.setFromRotationMatrix(m4.makeBasis(X_, UPY, n)); lp.set(-g.p[0], g.p[1] + hov * .018, g.p[2] + .0016 + hov * .004).applyQuaternion(q1).add(V(cw.x, BY, cw.z)); g.q.set(g.q.x, -g.q.y, -g.q.z, g.q.w).premultiply(q1); L.free = true; L.fq.slerp(g.q, 1 - Math.exp(-dt * 16)); L.h.pose = g.pose; L.h.sc = null; const far = L.p.distanceTo(lp); if (far > .06) L.p.lerp(lp, 1 - Math.exp(-dt * 11)); else L.p.lerp(lp, 1 - Math.exp(-dt * 26));
+  };
   let hy = .008; const at = () => { const q = onTable(BY + hy), d = Math.hypot(q.x - B.x, q.z - B.z); return { q, d }; };
   for (;;) {
     const dt = yield; if (leave(() => at().d < B.r + .02)) break; const { q, d } = at(); if (d > .165) { q.x = B.x + (q.x - B.x) * .165 / d; q.z = B.z + (q.z - B.z) * .165 / d; } if (!down) p.copy(q);
@@ -199,16 +210,26 @@ function* knifeMode() {
     if (S.click) { S.click = false; down = true; t = mvd = 0; } if (down && S.press && (mvd += S.move) > 16 && flat < .9) { down = false; scr = true; sp.copy(c); }
     if (scr) {
       if (!S.press) { scr = walls[0].on = false; S.turn = yaw; continue; } UI.hint = 'Scraping. Let go, then click a bowl to put the pieces in'; const g = q.sub(sp).setY(0), m = g.length(), v = Math.min(m * 9, .55) * dt; if (m > .012) { let a = Math.atan2(g.x, g.z); while (a > .7) a -= Math.PI; while (a < -2.44) a += Math.PI; yaw += clamp(a - yaw, -dt * 6, dt * 6); } if (m > .001) sp.addScaledVector(g, Math.min(1, v / m));
-      flat += (0 - flat) * Math.min(1, dt * 14); T.knife.an.set(-.145, -.050, 0); c.lerp(V(sp.x, BY + .0015, sp.z), 1 - Math.exp(-dt * 22)); setTool(T.knife, c, [flat * 1.55, yaw, 0]); if (c.y < BY + .012) { const u = V(-Math.cos(yaw), 0, Math.sin(yaw)); const a = c.clone().addScaledVector(u, -.088), b = c.clone().addScaledVector(u, .088); setWall(walls[0], a, b, .002, dt); if (m > .004) { touched(a, b, T.knife); if (rnd() < dt * 5) sfx.grind(); } }
-      L.h.pose = 'open'; lp.lerp(V(B.x - .20, BY + .09, B.z + .15), 1 - Math.exp(-dt * 7)); L.p.copy(lp); continue;
+      flat += (0 - flat) * Math.min(1, dt * 14); T.knife.flat = clamp(flat); T.knife.an.set(-.145, -.050, 0); c.lerp(V(sp.x, BY + .0015, sp.z), 1 - Math.exp(-dt * 22)); setTool(T.knife, c, [flat * 1.55, yaw, 0]); if (c.y < BY + .012) { const u = V(-Math.cos(yaw), 0, Math.sin(yaw)); const a = c.clone().addScaledVector(u, -.088), b = c.clone().addScaledVector(u, .088); setWall(walls[0], a, b, .002, dt); if (m > .004) { touched(a, b, T.knife); if (rnd() < dt * 5) sfx.grind(); } }
+      L.free = false; L.h.pose = 'idle'; lp.lerp(V(B.x - .20, BY + .09, B.z + .15), 1 - Math.exp(-dt * 7)); L.p.copy(lp); continue;
     } let hit = 0; if (down) { if (S.press) t += dt; else { hit = flat > .55 ? 2 : 1; down = false; } }
-    const fw = down && t > .20 ? 1 : 0; flat += (fw - flat) * Math.min(1, dt * 9); yaw += (yw * (1 - fw) - yaw) * Math.min(1, dt * 9); T.knife.an.set(-.145, lerp(-.050, -.018, flat), 0); c.lerp(V(p.x, BY + lerp(.034, .046, flat), p.z), 1 - Math.exp(-dt * 15)); const e = [flat * 1.55, yaw, 0];
+    const fw = down && t > .20 ? 1 : 0; flat += (fw - flat) * Math.min(1, dt * 9); yaw += (yw * (1 - fw) - yaw) * Math.min(1, dt * 9); T.knife.flat = clamp(flat); T.knife.an.set(-.145, lerp(-.050, -.018, flat), 0); const top = nb ? clamp(nb.p[1] - BY, .005, .024) * 2 : .012; tl += (lerp(.17, 0, flat) - tl) * Math.min(1, dt * 11); c.lerp(V(p.x, BY + lerp(top + .011, .046, flat), p.z), 1 - Math.exp(-dt * 13)); const e = [flat * 1.55, yaw, tl];
     UI.hint = fw ? 'Let go to hit the blade with your fist' : !onB().length ? 'The board is empty. Lay something on it' : touch ? 'Tap to cut. Drag to scrape. Hold still for a flat smash' : 'Click to cut. Drag to scrape. Scroll to turn. Hold still to smash';
-    if (hit === 1) { yield* tTo(T.knife, V(p.x, BY + .032, p.z), [0, yaw, 0], .07); yield* tTo(T.knife, V(p.x, BY + .001, p.z), [0, yaw, .02], .07); sfx.chop(); S.shake = .18; cutAll(p, yaw); c.set(p.x, BY + .001, p.z); flat = 0; continue; }
-    if (hit === 2) { const y0 = V(c.x - .085, BY + .21, c.z + .05); yield* both(tTo(T.knife, V(p.x, BY + .020, p.z), [1.55, yaw, 0], .12), hTo(L, { p: y0, roll: 0, pitch: 0, yaw: 0, pose: 'fist' }, .14)); yield* glide(.085, (e2, u) => { L.p.y = lerp(y0.y, BY + .070, u * u); L.p.z = lerp(c.z + .05, c.z + .038, u); }); sfx.slam(); S.shake = 1; smash(p); yield* glide(.05, e2 => setTool(T.knife, V(p.x, BY + .020 - .009 * e2, p.z))); yield* rest(.14); c.copy(tipOf(T.knife)); flat = .9; continue; }
-    setTool(T.knife, c, e); L.h.pose = flat > .3 ? 'fist' : 'claw'; lp.lerp(flat > .3 ? V(c.x - .085, BY + .19, c.z + .05) : V(p.x + Math.min(-.10, Math.sin(yaw) * .155), BY + .050, p.z + Math.cos(yaw) * .06 + .088), 1 - Math.exp(-dt * 9)); L.p.copy(lp); L.roll = L.yaw = 0; L.pitch = .12;
+    if (hit === 1) {                                     /* one slice as cooks do it: heel up and back, then down and forward in one loop, tip staying low */
+      const d = V(-Math.cos(yaw), 0, Math.sin(yaw)), y0 = c.y, t0 = tl, s0 = V(p.x - c.x, 0, p.z - c.z); let pv = 0;
+      const pose = (y, k, s, dt) => { c.set(p.x, y, p.z).addScaledVector(d, s); setTool(T.knife, c, [flat * 1.55, yaw, k]); const cc = c.clone(); c.set(p.x, y, p.z); guide(dt, nb); c.copy(cc); };
+      yield* glide(.10, (e2, u) => { const dt = Math.max(.004, (u - pv) * .10); pv = u; pose(lerp(y0, BY + top + .017, e2), lerp(t0, .23, e2), -.012 * e2 - s0.dot(d) * (1 - e2), dt); }); pv = 0; flat = 0;
+      yield* glide(.13, (e2, u) => { const k = u ** 1.6, dt = Math.max(.004, (u - pv) * .13); pv = u; pose(lerp(BY + top + .017, BY + .001, k), lerp(.23, .0, k), lerp(-.012, .015, Math.sin(u * 1.571)), dt); });
+      sfx.chop(); S.shake = .12; cutAll(p, yaw); tl = 0; yield* rest(.045); continue;
+    }
+    if (hit === 2) {                                     /* the side of the fist comes down on the flat of the blade */
+      const a = L.p.clone(), q0 = L.fq.clone(), up = fistAt(c, .10), dn = fistAt(c, -.022); L.h.pose = 'fist';
+      yield* both(tTo(T.knife, V(p.x, BY + .020, p.z), [1.55, yaw, 0], .16), glide(.18, e2 => { L.p.lerpVectors(a, up, e2); L.fq.slerpQuaternions(q0, FIST, e2); })); yield* glide(.085, (e2, u) => { L.p.lerpVectors(up, dn, u * u); });
+      sfx.slam(); S.shake = 1; smash(p); yield* glide(.05, e2 => { setTool(T.knife, V(p.x, BY + .020 - .009 * e2, p.z)); L.p.y = dn.y - .009 * e2; }); yield* rest(.16); c.copy(tipOf(T.knife)); flat = .9; continue;
+    }
+    setTool(T.knife, c, e); if (flat <= .3) { guide(dt, nb); continue; } L.h.pose = 'fist'; L.fq.slerp(FIST, 1 - Math.exp(-dt * 11)); L.p.lerp(fistAt(c, .045), 1 - Math.exp(-dt * 11));
   }
-  T.knife.an.copy(AN); L.idle = true; L.arm = null; const go = S.force; exit(); if (!go || !(X[go]?.c || go === 'mortar') || !cutPieces().length) yield* put(R); shot(null);
+  T.knife.an.copy(AN); T.knife.flat = 0; L.free = false; L.el = R.el = null; L.idle = true; L.arm = null; const go = S.force; exit(); if (!go || !(X[go]?.c || go === 'mortar') || !cutPieces().length) yield* put(R); shot(null);
 }
 function bits(kind, b, n, A, spreadR = .010) { const [x, y, z] = b.p, bad = b.bad; for (let k = 0; k < n; k++) { const q = item(kind, x + rnd(-spreadR, spreadR), Math.max(y, BY + .006) + k * .003, z + rnd(-spreadR, spreadR), A()); if (q.gone) continue; q.bad = bad; q.cook = b.cook; q.v = [rnd(-.16, .16), .14, rnd(-.16, .16)]; } }
 function shard(b) { const gr = b.parts[0]?.A[3] > .72; drop(b); bits('chb', b, 4, () => { let r = rnd(); while (((r * 7.3) % 1 > .78) !== gr) r = rnd(); return [.3, .7, 0, r]; }, .007); for (let i = 0; i < 6; i++) { const q = item('seed', b.p[0] + rnd(-.006, .006), b.p[1] + .006, b.p[2] + rnd(-.006, .006), [0, .5, 0, rnd()]); if (!q.gone) q.v = [rnd(-.2, .2), rnd(.1, .3), rnd(-.2, .2)]; } }
@@ -270,15 +291,21 @@ function* scrape(n) {
 /* ---------- mortar ---------- */
 const mo = K.mortar;
 function* clearMortar() { if (T.pestle.used || R.tool === T.pestle) return; const h = L.tool ? R : L; if (h.tool || h.held.length) return; yield* take(h, T.pestle, .3); T.pestle.used = true; T.pestle.rest = [V(.60, TOP + .024, -.625), eul(.3, 0, 1.571)]; Object.assign(spots.pestle, { x: .60, y: TOP + .03, z: -.625 }); yield* put(h, .4); }
+/** the free hand cups the outside of the mortar so that it does not walk about */
+const cupQ = new THREE.Quaternion(), cupP = V(), OUT = V(-.80, 0, .60); { const z = V(.45, .42, .75).normalize(), y = OUT.clone().addScaledVector(z, -OUT.dot(z)).normalize(); cupQ.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(y, z), y, z)); }
+function* cupMortar() {
+  const wall = [[mo.x, TOP + .040, mo.z, mo.x, TOP + .106, mo.z, .063, .087]]; L.idle = L.carry = false; L.arm = null; L.free = true; L.fq.copy(L.q); L.h.sc = null; L.h.pose = 'wet'; const q0 = L.q.clone(), p0 = L.p.clone(), at = V(0, -.020, -.060).applyQuaternion(cupQ); cupP.set(mo.x, TOP + .088, mo.z).addScaledVector(OUT, .10).sub(at); for (let i = 0; i < 6; i++) cupP.addScaledVector(OUT, -(minGap(L.h.caps(cupP, cupQ), wall) + .001));
+  yield* glide(.45, e => { L.p.lerpVectors(p0, cupP, e).addScaledVector(OUT, Math.sin(e * 3.14) * .03); L.fq.slerpQuaternions(q0, cupQ, e); }); L.h.pose = 'wrap'; L.h.fit(wall, L.p, L.fq, 1.1);
+}
 function* pestleMode() {
-  enter('mortar', 'Put the pestle down'); body.x = mo.x - .04; shot(V(mo.x, TOP + .39, mo.z + .18), V(mo.x, TOP + .045, mo.z - .005), 36, .55); if (R.tool !== T.pestle) yield* take(R, T.pestle, .3); if (!T.pestle.used) { T.pestle.used = true; T.pestle.rest = [V(.60, TOP + .024, -.625), eul(.3, 0, 1.571)]; Object.assign(spots.pestle, { x: .60, y: TOP + .03, z: -.625 }); }
+  enter('mortar', 'Put the pestle down'); body.x = mo.x - .04; shot(V(mo.x, TOP + .39, mo.z + .18), V(mo.x, TOP + .045, mo.z - .005), 36, .55); if (!L.tool && !L.held.length) yield* both(cupMortar(), R.tool !== T.pestle ? take(R, T.pestle, .3) : rest(0)); else if (R.tool !== T.pestle) yield* take(R, T.pestle, .3); if (!T.pestle.used) { T.pestle.used = true; T.pestle.rest = [V(.60, TOP + .024, -.625), eul(.3, 0, 1.571)]; Object.assign(spots.pestle, { x: .60, y: TOP + .03, z: -.625 }); }
   R.arm = V(.80, .30, .52).normalize(); let ph = 0, y = .06, hitd = false; const c = V(mo.x, mo.y + .07, mo.z), g = c.clone(); yield* tTo(T.pestle, c, [0, 0, -.12], .3); const off = () => { const m = onTable(mo.y + .02); return Math.hypot(m.x - mo.x, m.z - mo.z); };
   for (;;) {
     const dt = yield; if (leave(() => off() < .11)) break; S.click = false; const on = S.press && off() < .16, m = onTable(mo.y + .02); let dx = m.x - mo.x, dz = m.z - mo.z; const d = Math.hypot(dx, dz), lim = .021; if (d > lim) { dx *= lim / d; dz *= lim / d; } const h = mash(); UI.hint = !inside(moV).length ? 'The mortar is empty' : h > .8 ? 'A rough mash. Stop here, or keep going for more heat' : 'Hold to pound. Move to aim'; UI.prog = inside(moV).length ? h : -1;
-    if (on || ph > 0) { ph += dt / .40; const u = ph % 1; y = u < .55 ? Math.sin(u / .55 * 1.571) * .055 : .055 * (1 - ((u - .55) / .17) ** 2); if (u >= .72) y = 0; if (u >= .72 && !hitd) { hitd = true; crush(g.x, g.z); S.shake = .35; sfx.stone(); } if (ph >= 1) { ph = 0; hitd = false; } } else y += (.05 - y) * Math.min(1, dt * 6);
+    if (on || ph > 0) { ph += dt / .33; const u = ph % 1; y = u < .55 ? Math.sin(u / .55 * 1.571) * .042 : .042 * (1 - ((u - .55) / .17) ** 2); if (u >= .72) y = 0; if (u >= .72 && !hitd) { hitd = true; crush(g.x, g.z); S.shake = .35; sfx.stone(); } if (ph >= 1) { ph = 0; hitd = false; } } else y += (.05 - y) * Math.min(1, dt * 6);
     g.x += (mo.x + dx - g.x) * Math.min(1, dt * (y > .01 ? 10 : 3)); g.z += (mo.z + dz - g.z) * Math.min(1, dt * (y > .01 ? 10 : 3)); const rr = Math.hypot(g.x - mo.x, g.z - mo.z), fl = mo.y + .002 + rr * rr * 11; c.set(g.x, fl + y + .003, g.z); setTool(T.pestle, c, [-(g.z - mo.z) * 9, 0, -.12 + (g.x - mo.x) * 9]); const up = V(0, 1, 0).applyQuaternion(T.pestle.q); setKin(c.clone().addScaledVector(up, .021), c.clone().addScaledVector(up, .08), .021, dt);
   }
-  R.arm = null; exit(); yield* tTo(T.pestle, V(mo.x, TOP + .20, mo.z), [0, 0, -.1], .25); yield* put(R); shot(null);
+  if (L.free) { L.free = false; L.idle = true; L.h.sc = null; } R.arm = null; exit(); yield* tTo(T.pestle, V(mo.x, TOP + .20, mo.z), [0, 0, -.1], .25); yield* put(R); shot(null);
 }
 export const mash = () => { const l = inside(moV, b => b.kind !== 'seed'); return l.length ? l.reduce((a, b) => a + (b.kind === 'chi' || b.kind === 'shal' ? .1 * Math.min(1, b.hits || 0) : clamp((b.parts[0]?.A[0] || 0) * 1.25)), 0) / l.length : 0; };
 function crush(x, z) {
