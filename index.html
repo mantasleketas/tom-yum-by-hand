@@ -19,7 +19,8 @@ h1,h2{font-family:Chonburi,Georgia,serif;font-weight:400;margin:0;text-wrap:bala
 @media(min-width:641px){#card{pointer-events:none}}#card .n{font-size:13px;font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums;display:flex;justify-content:space-between}
 #card h2{font-size:23px;line-height:1.2;margin:2px 0 8px}#card p{margin:0}
 #why{margin-top:10px!important;padding-top:10px;border-top:1px solid var(--line);color:var(--soft);font-size:14.5px}
-#why b{color:var(--leaf)}
+#why b{color:var(--leaf)}#cue{margin-top:8px!important;font-size:14.5px;color:var(--leaf);font-weight:600}#cue:empty{display:none}
+#fl{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,430px);background:var(--paper);border-radius:4px;padding:12px 18px 14px;box-shadow:0 10px 30px #1a0d0540;pointer-events:none}#fl b{display:block;font:400 17px Chonburi,Georgia,serif;margin-bottom:6px}.fr{display:grid;grid-template-columns:62px 1fr 128px;gap:10px;align-items:center;font-size:14px;font-weight:600;padding:2px 0}.fr i{display:block;position:relative;height:9px;border-radius:5px;background:#e4d8bd}.fr i u{position:absolute;top:0;bottom:0;background:#2f5d4340;border-radius:5px}.fr i s{position:absolute;top:-3px;width:5px;height:15px;margin-left:-2px;border-radius:2px;background:var(--leaf)}.fr.no i s{background:var(--red)}.fr em{font-style:normal;color:var(--leaf);font-weight:600}.fr.no em{color:var(--red)}
 #tag{position:fixed;left:0;top:0;pointer-events:auto;background:var(--red);color:var(--on);font-weight:700;padding:6px 13px 7px;border-radius:3px;white-space:nowrap;box-shadow:0 4px 14px #0005;will-change:transform}
 #tag i{position:absolute;left:50%;bottom:-6px;width:12px;height:12px;margin-left:-6px;background:inherit;transform:rotate(45deg)}#tag.edge i{display:none}
 #hint{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(92vw,520px);text-align:center;color:var(--on);font-weight:600;font-size:18px;text-shadow:0 1px 3px #000c,0 0 14px #000a;pointer-events:none}
@@ -39,7 +40,7 @@ h1,h2{font-family:Chonburi,Georgia,serif;font-weight:400;margin:0;text-wrap:bala
 .go{background:var(--red);color:var(--on);padding:11px 20px;border-radius:4px;font-weight:700;min-height:46px}.ln{padding:11px 14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 #res{list-style:none;padding:0;margin:14px 0;display:grid;gap:9px}#res li{padding-left:26px;position:relative}#res li:before{content:"✓";position:absolute;left:2px;color:var(--leaf);font-weight:800}#res li.no:before{content:"!";color:var(--red);left:7px}#res b{font-weight:700}
 #rec{border-top:1px solid var(--line);padding-top:12px}#rec h2{font-size:20px}#rec ul{padding-left:18px;margin:8px 0;columns:2;column-gap:26px;font-size:15px}#rec li{break-inside:avoid;margin-bottom:3px}
-@media(max-width:640px){#card{width:auto;right:78px;padding:10px 13px 11px;font-size:15px;line-height:1.35}#card h2{font-size:19px;margin:0 0 4px}#why{display:none}#card.open #why{display:block}#clk,#ff{position:fixed;right:12px;font-size:13.5px}#clk{bottom:calc(74px + env(safe-area-inset-bottom))}#ff{bottom:calc(20px + env(safe-area-inset-bottom))}#card::after{content:'Tap for why';display:block;margin-top:6px;color:var(--leaf);font-weight:600;font-size:14px}#card.open::after{content:'Tap to close'}.sheet{padding:16px;justify-items:center}.sheet>div{padding:22px 20px}#hint{bottom:calc(150px + env(safe-area-inset-bottom));font-size:16px}#rec ul{columns:1}#side{right:12px}#side button{padding:8px 10px;font-size:14px}}
+@media(max-width:640px){#card{width:auto;right:78px;padding:10px 13px 11px;font-size:15px;line-height:1.35}#card h2{font-size:19px;margin:0 0 4px}#why,#cue{display:none}#card.open #why,#card.open #cue{display:block}#clk,#ff{position:fixed;right:12px;font-size:13.5px}#clk{bottom:calc(74px + env(safe-area-inset-bottom))}#ff{bottom:calc(20px + env(safe-area-inset-bottom))}#card::after{content:'Tap for why';display:block;margin-top:6px;color:var(--leaf);font-weight:600;font-size:14px}#card.open::after{content:'Tap to close'}.sheet{padding:16px;justify-items:center}.sheet>div{padding:22px 20px}#hint{bottom:calc(150px + env(safe-area-inset-bottom));font-size:16px}#rec ul{columns:1}#side{right:12px}#side button{padding:8px 10px;font-size:14px}}
 @media(max-width:640px){#note{top:auto;bottom:calc(200px + env(safe-area-inset-bottom));width:max-content}}@media(pointer:coarse){#tip{display:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
@@ -47,11 +48,11 @@ h1,h2{font-family:Chonburi,Georgia,serif;font-weight:400;margin:0;text-wrap:bala
 <body>
 <canvas id="c" aria-label="Kitchen view"></canvas>
 <div id="hud" hidden>
-  <section id="card" aria-live="polite"><div class="n"><span id="cN"></span><span id="cT" lang="th"></span></div><h2 id="cH"></h2><p id="cW"></p><p id="why"></p></section>
+  <section id="card" aria-live="polite"><div class="n"><span id="cN"></span><span id="cT" lang="th"></span></div><h2 id="cH"></h2><p id="cW"></p><p id="cue"></p><p id="why"></p></section>
   <button id="tag" hidden><span></span><i></i></button>
   <div id="hint"><span></span><div id="bar" hidden><b></b></div></div>
   <div id="side"><button id="pz">Pause</button><button id="fr">Fridge</button><button id="back" hidden></button><button id="sw" hidden></button><button id="help" hidden>Peel the rest for me</button><div id="clk" hidden></div><button id="ff" hidden>Fast forward</button></div>
-  <div id="note" role="status" hidden></div><div id="tip" hidden></div>
+  <div id="note" role="status" hidden></div><div id="fl" hidden><b>On your tongue</b><div id="flr"></div></div><div id="tip" hidden></div>
   <div id="pad" hidden><span></span><button data-k="w" aria-label="Lean in">▲</button><span></span><button data-k="a" aria-label="Left">◀</button><button data-k="s" aria-label="Step back">▼</button><button data-k="d" aria-label="Right">▶</button></div>
 </div>
 <div class="sheet" id="menu"><div>
@@ -64,7 +65,7 @@ h1,h2{font-family:Chonburi,Georgia,serif;font-weight:400;margin:0;text-wrap:bala
   <p style="margin-bottom:0"><button class="ln" id="mute" style="padding-left:0">Sound: on</button></p>
 </div></div>
 <div class="sheet" id="end" hidden><div>
-  <h1 style="font-size:36px" id="eH"></h1><ul id="res"></ul>
+  <h1 style="font-size:36px" id="eH"></h1><div id="flE" style="margin:14px 0 4px"></div><ul id="res"></ul>
   <div id="rec"><h2>Cook it at home, for two or three</h2><ul id="ing"></ul></div>
   <button class="go" id="eA">Cook again</button><button class="ln" id="eL">Keep cooking this one</button>
 </div></div>

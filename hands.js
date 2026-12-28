@@ -52,14 +52,14 @@ const joints = DIG.flatMap((f, i) => (i ? [0, 1, 2] : [1, 2, 2]).map(k => new TH
 const SKIN = `
  float n=fbm(vO*48.), n2=fbm(vO*260.), fine=vn(vO*1300.);
  float dors=smoothstep(-.25,.45,vNo.y);
- c=mix(S(.82,.62,.53),S(.70,.51,.40),dors); c*=.86+.26*n; c=mix(c,S(.74,.40,.31),.25*fbm(vO*85.+3.));
- H=.00006*n2+.00003*fine;
+ c=mix(S(.78,.60,.52),S(.64,.475,.385),dors); c*=.84+.30*n; { float m1=fbm(vO*85.+3.), m2=fbm(vO*22.+9.); c=mix(c,S(.70,.38,.31),.30*m1); c=mix(c,S(.56,.45,.38),.35*smoothstep(.45,.70,m2)*dors); c*=1.-.10*smoothstep(.60,.72,vn(vO*vec3(520.,520.,230.)))*dors; for(int i=0;i<3;i++){ vec3 mq=i==0?vec3(.012,.0,.022):i==1?vec3(-.017,.0,.075):vec3(.008,.0,.128); c=mix(c,S(.30,.19,.14),smoothstep(.0013,.0007,length((vO-mq).xz)+.0004*n2)*.75*dors); } }
+ { vec2 cr=vec2(vO.x*900.+n*9.,vO.z*620.+n2*4.); H=.00007*n2+.00004*fine+.000045*abs(sin(cr.x+cr.y))*abs(sin(cr.x-cr.y))*dors; }
  for(int i=0;i<15;i++){ vec3 q=vO-uJ[i].xyz; float k=exp(-dot(q,q)/(uJ[i].w*uJ[i].w*1.5)); if(k<.02) continue; float lines=pow(abs(sin(q.z*1050.+n*14.+q.x*160.)),4.);
   c=mix(c,S(.58,.33,.24),k*mix(.22,.42,dors)); H-=k*lines*.00008*dors; c*=1.-k*lines*.05; }
  float pl=max(smoothstep(.0011,.0002,abs(vO.z+.066+vO.x*.45+sin(vO.x*70.)*.003)),max(smoothstep(.0011,.0002,abs(vO.z+.052-vO.x*.25-vO.x*vO.x*14.)),smoothstep(.0012,.0002,abs(vO.x+.006+pow(abs(vO.z+.02),1.5)*1.3)))); pl*=(1.-dors)*smoothstep(-.009,-.016,vO.z)*smoothstep(-.084,-.079,vO.z);
  c=mix(c,S(.52,.29,.22),pl*.35); H-=pl*.0002;
  float vein=smoothstep(.10,.0,abs(fbm(vec3(vO.x*42.,2.,vO.z*13.))-.5))*dors*smoothstep(-.078,-.058,vO.z); c=mix(c,S(.50,.42,.36),vein*.13); H+=vein*.0005;
- rough=.46+n2*.16;
+ rough=.50+n2*.20-.10*n;
  for(int i=0;i<5;i++){ vec3 q=(uN[i]*vec4(vO,1.)).xyz; float W=i==0?.0066:(i==4?.0047:.0056), Lb=i==0?.0135:.0110; float ex=abs(q.x)/W; float back=-Lb+ex*ex*.0026, fr=uJ[0].w*0.+.0052-ex*ex*.0022;
   float ins=smoothstep(1.02,.94,ex)*smoothstep(back-.0004,back+.0004,q.z)*smoothstep(fr+.0004,fr-.0004,q.z)*step(.001,q.y); float ed=(smoothstep(1.16,1.0,ex)*smoothstep(back-.0013,back,q.z)*smoothstep(fr+.0008,fr,q.z)*step(.001,q.y))-ins;
   c=mix(c,S(.50,.29,.21),clamp(ed,0.,1.)*.55); vec3 nc=mix(S(.82,.55,.46),S(.87,.64,.55),smoothstep(back,fr,q.z)); nc=mix(nc,S(.93,.83,.74),smoothstep(fr-.0010,fr-.0005,q.z)*.5); nc=mix(nc,S(.94,.83,.77),smoothstep(.0030,.0010,length(vec2(q.x,q.z-back))) *.6);
@@ -99,10 +99,6 @@ const poseOf = q => typeof q === 'string' ? POSES[q] : q, mix = (a, b, k) => Arr
 /** half way from one finger pose to another */
 export const mixPose = (a, b, k) => mix(poseOf(a), poseOf(b), k);
 export function claw(r) { let i = 0; while (i < CLAW.length - 2 && r > CLAW[i + 1][0]) i++; const a = CLAW[i], b = CLAW[i + 1], k = Math.min(1, Math.max(0, (r - a[0]) / (b[0] - a[0]))); return { p: mix(a[1], b[1], k), q: new THREE.Quaternion(...a[2]).slerp(new THREE.Quaternion(...b[2]), k), pose: mix(a[3], b[3], k) }; }
-// rolled-up cotton sleeve that hides where the forearm ends
-const sleeveG = new THREE.LatheGeometry([[.044, .195], [.046, .165], [.049, .160], [.052, .166], [.052, .205], [.049, .212], [.050, .26], [.055, .40], [.060, .56], [.063, .74], [.067, 1.05]].map(q => new THREE.Vector2(...q)), 36).rotateX(Math.PI / 2).scale(1, .84, 1);
-{ const q = sleeveG.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), a = Math.atan2(y, x), w = 1 + .035 * Math.sin(a * 3 + z * 60) * Math.min(1, (z - .15) * 12); q.setX(i, x * w); q.setY(i, y * w); } sleeveG.computeVertexNormals(); }
-const sleeveM = new THREE.MeshStandardMaterial({ color: 0x24364d, roughness: .95, side: THREE.DoubleSide });
 /* ---------- touch: hands, fingers and handles as capsules ---------- */
 const Y = V(0, 1, 0), Z = V(0, 0, 1), qz = new THREE.Quaternion(), WR = V(0, -.001, .012), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), va = V(0, 0, 0), vb = V(0, 0, 0), vo = V(0, 0, 0), cl = (x, a, b) => Math.min(b, Math.max(a, x));
 /** gap between two capsules [ax,ay,az,bx,by,bz,ra,rb]; negative means they overlap */
@@ -121,7 +117,6 @@ export function makeHands(scene) {
     const root = new THREE.Bone(), bones = [root], dig = DIG.map(f => { let par = root, base = V(0, 0, 0); return [0, 1, 2].map(i => { const b = new THREE.Bone(); b.position.copy(f.J[i]).sub(base); base = f.J[i]; par.add(b); par = b; bones.push(b); return b; }); });
     const fa = new THREE.Bone(); fa.position.copy(WR); root.add(fa); bones.push(fa);
     const m = new THREE.SkinnedMesh(geo, mat); m.add(root); m.updateMatrixWorld(true); m.bind(new THREE.Skeleton(bones)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.scale.x = side; scene.add(m);
-    const sl = new THREE.Mesh(sleeveG, sleeveM); sl.castShadow = sl.receiveShadow = true; sl.frustumCulled = false; sl.position.copy(WR).negate(); fa.add(sl);
     const cur = POSES.idle.map(a => [a[0], a[1], a[2], 0, 0]);
     const put = (v, p, q) => { v.x *= side; return v.applyQuaternion(q).add(p); };
     const o = { m, side, sc: null, pose: 'idle', p: V(.2 * side, -.5, -.3), q: new THREE.Quaternion(),
@@ -132,7 +127,7 @@ export function makeHands(scene) {
       /** close every finger until it meets something in B */
       fit(B, p, q, hi = 1.15, press = .0012) { const P = poseOf(this.pose); this.sc = P.map((c, d) => { let k = 0; for (let t = 0; t <= hi + .001; t += hi / 9) { if (minGap(this.finger(d, c, t, p, q), B) < -press) break; k = t; } return k; }); },
       /** the forearm leaves the wrist towards v, given in hand space */
-      arm(v, dt) { const a = Math.acos(cl(v.z / (v.length() || 1), -1, 1)), L = .85; qb.setFromUnitVectors(va.set(0, 0, 1), vb.copy(v).normalize()); if (a > L) qb.slerp(qa.identity(), 1 - L / a); fa.quaternion.slerp(qb, Math.min(1, dt * 14)); },
+      arm(v, dt) { const a = Math.acos(cl(v.z / (v.length() || 1), -1, 1)), L = 1.5; qb.setFromUnitVectors(va.set(0, 0, 1), vb.copy(v).normalize()); if (a > L) qb.slerp(qa.identity(), 1 - L / a); fa.quaternion.copy(qb); },
       update(dt) { const P = poseOf(this.pose); DIG.forEach((f, d) => { const s = this.sc ? this.sc[d] : 1, k = Math.min(1, dt * (15 - LAG[d])); cur[d][4] += ((P[d][4] || 0) - cur[d][4]) * k; for (let i = 0; i < 3; i++) cur[d][i] += (P[d][i] * s - cur[d][i]) * k; cur[d][3] += ((P[d][3] || 0) - cur[d][3]) * k; for (let i = 0; i < 3; i++) { dig[d][i].quaternion.setFromAxisAngle(f.ax, cur[d][i]); if (!i) dig[d][0].quaternion.premultiply(qb.setFromAxisAngle(Y, cur[d][3])); } if (!d) dig[0][0].quaternion.premultiply(qz.setFromAxisAngle(Z, cur[0][4])); }); } };
     return o;
   };
