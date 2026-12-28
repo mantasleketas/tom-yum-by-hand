@@ -224,6 +224,8 @@ function* prawnMode(b) {
 }
 /** the helper: peel what is left, quickly */
 function* peelRest() {
+  /* both hands are needed: whatever they hold goes back first */
+  for (let i = 0; i < 3 && hand.n; i++) yield* putDown(); if (R.tool || S.full) yield* stow(); yield* freeL(); if (hand.n) return;
   enter('*', ''); shot(V(.55, TOP + .58, -.16), V(.52, TOP, -.66), 58, .15); body.x = .5; S.raw = true;
   for (let i = 0; i < 9; i++) {
     const l = inside(X.prawns, b => b.kind === 'prawn'); if (!l.length || S.back) break; yield* grab(L, l, 1); L.pin = L.wrap = L.carry = false; const b = L.held.pop(), rg = rig(detach(b).map(p => (p.loc = null, p)), V(...b.p), new THREE.Quaternion(...b.q), sizeOf('pm', b.parts[0].A[3])), c = V(X.shells.x, TOP + .13, X.shells.z + .02), c0 = rg.c.clone(), q0 = rg.q.clone(), q1 = eul(0, Math.PI, 0); R.h.pose = L.h.pose = 'pinchW'; R.idle = false; const pR = R.p.clone(), pL = L.p.clone(); const hd = (x = -.047, y = -.010) => { pinchAt(R, rg.at(x, y, 0)); pinchAt(L, rg.at(.026, 0, 0)); }; duo(); R.roll = L.roll = -1.5; yield* glide(.4, e => { rg.c.lerpVectors(c0, c, e); rg.q.slerpQuaternions(q0, q1, e); rg.draw(); hd(); R.p.lerpVectors(pR, R.p.clone(), Math.min(1, e * 1.5)); L.p.lerpVectors(pL, L.p.clone(), Math.min(1, e * 3)); });
@@ -569,9 +571,14 @@ const moveVes = (v, x, y, z) => { if (Math.hypot(x - v.x, y - v.y, z - v.z) > 1e
 function* takeVes(v) {
   if (v.big) return note('That one takes both hands. Put down what you are holding first.'); if (L.tool) yield* put(L, .3); yield* hTo(L, { p: rimAt(v, -1).add(V(v.x, v.y, v.z)), roll: -.9, pitch: .2, yaw: 0, pose: 'hold' }, .36, .02); yield* rest(.05); L.free = true; L.fq.copy(L.q); v.lift = true; v.at = false; L.ves = v; if (view.shot) shot(null); sfx.pick();
 }
+/** the nearest bare piece of table for a tub: clear of the bowls, the tray, the board and the knife */
+function clearSpot(v) {
+  const A = Object.values(X).filter(q => q !== v && q.r && !q.lift && q !== X.bin && Math.abs(q.y - TOP) < .15).map(q => [q.x, q.z, q.r]), tr = K.tray, kn = T.knife.rest[0]; A.push([tr.x - .12, tr.z, .07], [tr.x, tr.z, .10], [tr.x + .12, tr.z, .07], [kn.x, kn.z, .05], [kn.x - .15, kn.z, .07], [moV.x, moV.z, .10], [B.x, B.z, .165]);
+  let best = [v.x, clamp(v.z, -.8, -.36)], bd = 9; for (let x = -1.4; x <= 1.7; x += .05) for (let z = -.86; z < -.28; z += .04) { const d = Math.abs(x - v.x) + Math.abs(z + .4) * .2; if (d < bd && A.every(a => Math.hypot(a[0] - x, a[1] - z) > a[2] + .110)) { bd = d; best = [x, z]; } } return best;
+}
 /** set down what the left hand holds: at x,z, or where it belongs */
 function* downVes(x, z) {
-  const v = L.ves; if (!v) return; const h0 = v.home || [v.x, 0, clamp(v.z, -.8, -.36)]; if (x === undefined) { x = h0[0]; z = h0[2]; } L.ves = null; const to = settle(v, x, z), f = [v.x, v.y, v.z]; if (Math.abs(to[0] - body.x) > .7) view.walk = to[0]; const D = .3 + Math.hypot(to[0] - f[0], to[2] - f[2]) * .5; yield* glide(D, e => { moveVes(v, lerp(f[0], to[0], e), lerp(f[1], to[1], e) + Math.sin(e * 3.14) * (D > .45 ? .06 : .01), lerp(f[2], to[2], e)); L.p.copy(rimAt(v, -1)).add(V(v.x, v.y, v.z)); });
+  const v = L.ves; if (!v) return; const h0 = v.home || [v.x, 0, clamp(v.z, -.8, -.36)]; if (x === undefined) { [x, z] = v.tub ? clearSpot(v) : [h0[0], h0[2]]; } L.ves = null; const to = settle(v, x, z), f = [v.x, v.y, v.z]; if (Math.abs(to[0] - body.x) > .7) view.walk = to[0]; const D = .3 + Math.hypot(to[0] - f[0], to[2] - f[2]) * .5; yield* glide(D, e => { moveVes(v, lerp(f[0], to[0], e), lerp(f[1], to[1], e) + Math.sin(e * 3.14) * (D > .45 ? .06 : .01), lerp(f[2], to[2], e)); L.p.copy(rimAt(v, -1)).add(V(v.x, v.y, v.z)); });
   yield; v.lift = false; place(v, ...to, 0, true); sfx.set(); L.free = false; L.idle = true;
 }
 /** the right hand at the bowl in the left */
