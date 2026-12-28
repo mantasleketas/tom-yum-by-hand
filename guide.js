@@ -1,8 +1,10 @@
 // The teacher. It watches the state of the kitchen, suggests one next thing, and says when something is too much. It never blocks anything.
 import { S, R, L, T, K, hand, pots, litres, inside, items, isShell, grime, pud, fires, isRaw } from './engine.js';
 import { LOG, X, onBoardV, moV, trayV, style, grp, mash, fried, bowlHere, blockBy, mode, lad, spi, note } from './lesson.js';
-import * as pt from './padthai.js';
-const PT = () => S.dish === 'padthai';
+import * as padthai from './padthai.js';
+import * as salti from './salti.js';
+/** pad thai and šaltibarščiai have a teacher of their own */
+const PT = () => S.dish === 'padthai' ? padthai : S.dish === 'salti' ? salti : null;
 const st = pots.stock, so = pots.soup, se = pots.serve, mm = s => `${s / 60 | 0}:${String(s % 60 | 0).padStart(2, '0')}`;
 /* title, Thai name, why, and what to look, smell or listen for */
 const TXT = {
@@ -46,7 +48,7 @@ export function find(f, bad = false) {
   if (!best || best.v.tub) { const l = items.filter(b => ok(b) && !seen.has(b) && !Object.values(pots).some(s => inPot(s, b)) && !(Math.hypot(b.p[0] - X.bin.x, b.p[2] - X.bin.z) < X.bin.r) && b.p[1] > .7 && b.p[1] < 1.4); if (l.length) best = { n: 'loose', v: null, l, w: 0 }; }
   if (best) best.b = best.l.reduce((a, b) => b.p[1] > a.p[1] ? b : a); return best;
 }
-export const WN = { mLg: 'a small dish', mGal: 'a small dish', mSh: 'a small dish', mMk: 'a small dish', board: 'the board', tray: 'the tray', mortar: 'the mortar', serve: 'the serving bowl', prawns: 'the prawn bowl', shells: 'the shell bowl', peeled: 'the white bowl', shal: 'the shallot bowl', chi: 'the chilli bowl', mk: 'the leaf bowl', mus: 'the mushroom bowl', lim: 'the lime bowl', cor: 'the coriander bowl', loose: 'the table', paste: 'the paste bowl', nood: 'the noodle bowl', spr: 'the sprout bowl', egg: 'the egg bowl', nut: 'the peanut bowl', sug: 'the sugar bowl', plate: 'the plate' }, wn = n => WN[n] || (n.startsWith('tub_') ? 'a tub' : 'another bowl');
+export const WN = { mLg: 'a small dish', mGal: 'a small dish', mSh: 'a small dish', mMk: 'a small dish', board: 'the board', tray: 'the tray', mortar: 'the mortar', serve: 'the serving bowl', prawns: 'the prawn bowl', shells: 'the shell bowl', peeled: 'the white bowl', shal: 'the shallot bowl', chi: 'the chilli bowl', mk: 'the leaf bowl', mus: 'the mushroom bowl', lim: 'the lime bowl', cor: 'the coriander bowl', loose: 'the table', paste: 'the paste bowl', nood: 'the noodle bowl', spr: 'the sprout bowl', egg: 'the egg bowl', nut: 'the peanut bowl', sug: 'the sugar bowl', plate: 'the plate', mix: 'the big metal bowl', beets: 'the beetroot bowl', tats: 'the potato bowl', grb: 'the green-rimmed bowl', eggs: 'the egg bowl', dils: 'the dill bowl', butr: 'the butter dish', salt: 'the salt bowl', pepb: 'the pepper bowl' }, wn = n => WN[n] || (n.startsWith('tub_') ? 'a tub' : 'another bowl');
 export const inn_ = n => (n === 'loose' || n === 'board' || n === 'tray' ? 'on ' : 'in ') + wn(n);
 /** a dish for k: the one that already has some, else an empty one, else the usual one */
 const DISH = { lg: 'mLg', gal: 'mGal', shal: 'mSh', mk: 'mMk', chi: 'mSh', pm: 'peeled', mus: 'mus' };
@@ -54,7 +56,7 @@ function dishFor(k) { const w = Object.keys(X).filter(n => !['serve', 'bin', 'so
 /* ---------- the teacher speaks up once, the moment something happens ---------- */
 const said = {}, say = (id, t, bad) => { if (said[id]) return false; said[id] = S.T || 1; note(t, bad); return true; };
 export function watch() {
-  if (PT()) return pt.watch();
+  if (PT()) return PT().watch();
   const wet = s => s.on && !s.dry; if (S.mode !== 'play') return;
   for (const k in NEED) { const n = have(so, k), q = NEED[k]; if (wet(so) && n > q[1] && !LOG.served) { if (say('much' + k, `Stop, that is too much ${q[3]}. ${q[4]}`, true)) LOG.over = { ...LOG.over, [k]: S.T }; } else if (said['much' + k] && n <= q[1] * .9 && LOG.over?.[k]) { delete LOG.over[k]; delete said['much' + k]; note(`Better. That is about right for ${q[3]}.`); } }
   const raw = items.some(b => b.kind === 'pm' && b.liq?.S === so && b.cook < .35); if (raw && so.T < 88 && so.on) say('cold', 'The broth is not boiling. Prawns put in now turn mealy, and the soup smells fishy.', true); if (raw && Math.abs(so.stir) > 1.1 && so.T > 80) say('stir', 'Leave the prawns alone until they turn. Stirring them raw makes the soup smell fishy.', true);
@@ -95,7 +97,7 @@ function fix(G, g) {
 const mvd = () => Object.values(pots).some(s => s.v.lift);
 const cnt = f => items.reduce((n, b) => n + (f(b) ? 1 : 0), 0), inS = (s, f) => cnt(b => b.liq?.S === s && f(b)), onB = f => inside(onBoardV, f), sum = f => items.reduce((n, b) => n + f(b), 0), binned = b => Math.hypot(b.p[0] - X.bin.x, b.p[2] - X.bin.z) < X.bin.r;
 const cnk = (k, f) => items.reduce((n, b) => n + (!b.bad && !binned(b) && !b.floor && RDY[k](b) && (!f || f(b)) ? unit(b, k) : 0), 0);
-export const goals = () => PT() ? pt.goals() : ({ peel: LOG.served || !items.some(b => b.kind === 'prawn' && !b.liq) || inS(so, b => b.kind === 'pm') > 2, stock: st.tS >= 420 || so.lv > .04 || so.tH > 150 || LOG.served, lg: cnk('lg', b => b.kind === 'pul' || b.parts.some(p => p.A[0] > .4)) >= .9 || cnk('lg') >= 1.2 || so.ar.lg > .25, gal: cnk('gal') >= 4.5 || cnt(b => b.kind === 'gal' && !b.bad && !binned(b)) >= 5 || so.ar.gal > .25, shal: cnk('shal') >= 1.5 || so.ar.shal > .25, mk: cnk('mk') >= 2 || so.ar.mk > .3, chi: so.chil > .02 || have(so, 'chi') > 2 || cnk('chi') >= 2.4 && (mash() > .30 || !inside(moV, b => b.kind === 'chi').length), strain: so.on && !so.dry && (so.lv > .045 || so.tH > 150 || LOG.served), simmer: so.tH >= 290, salt: so.salt >= 2 || se.salt >= 1.6, ...(style === 'creamy' ? { paste: so.redT > .35 || se.redT > .35, cream: so.milkT > .25 || se.milkT > .25 } : {}), prawn: inS(so, b => b.kind === 'pm') > 2 || LOG.served, lime: LOG.lime > 1.5 || se.sour > 1.2, bowl: se.lv > .034, cor: inS(se, b => b.kind === 'cor') > 0 || LOG.served && inside(X.serve, b => b.kind === 'cor').length > 0 });
+export const goals = () => PT() ? PT().goals() : ({ peel: LOG.served || !items.some(b => b.kind === 'prawn' && !b.liq) || inS(so, b => b.kind === 'pm') > 2, stock: st.tS >= 420 || so.lv > .04 || so.tH > 150 || LOG.served, lg: cnk('lg', b => b.kind === 'pul' || b.parts.some(p => p.A[0] > .4)) >= .9 || cnk('lg') >= 1.2 || so.ar.lg > .25, gal: cnk('gal') >= 4.5 || cnt(b => b.kind === 'gal' && !b.bad && !binned(b)) >= 5 || so.ar.gal > .25, shal: cnk('shal') >= 1.5 || so.ar.shal > .25, mk: cnk('mk') >= 2 || so.ar.mk > .3, chi: so.chil > .02 || have(so, 'chi') > 2 || cnk('chi') >= 2.4 && (mash() > .30 || !inside(moV, b => b.kind === 'chi').length), strain: so.on && !so.dry && (so.lv > .045 || so.tH > 150 || LOG.served), simmer: so.tH >= 290, salt: so.salt >= 2 || se.salt >= 1.6, ...(style === 'creamy' ? { paste: so.redT > .35 || se.redT > .35, cream: so.milkT > .25 || se.milkT > .25 } : {}), prawn: inS(so, b => b.kind === 'pm') > 2 || LOG.served, lime: LOG.lime > 1.5 || se.sour > 1.2, bowl: se.lv > .034, cor: inS(se, b => b.kind === 'cor') > 0 || LOG.served && inside(X.serve, b => b.kind === 'cor').length > 0 });
 /** when a bowl is empty, the next thing to do is to fill it from the fridge */
 const SUPPLY = { shal: 'shal', chi: 'chi', mk: 'mk', mus: 'mus', lim: 'lim', cor: 'cor', prawns: 'prawn', peeled: 'pm', shells: 'sh' }, TUB = { stalk: 'Lemongrass', galk: 'Galangal', shal: 'Shallots', chi: 'Chillies', mk: 'Makrut', mus: 'Mushrooms', lim: 'Limes', cor: 'Coriander', prawns: 'Prawns' };
 /** the same food anywhere: in another bowl, on the board, on the table, in an open tub. Prepared pieces count too */
@@ -109,7 +111,7 @@ export function tinNext(G) {
   return null;
 }
 export function next() {
-  if (PT()) return pt.next(); const g = next_(); if (hand.n || g.id === 'bin' || g.id === 'tin') return g; const tb = Object.values(X).find(v => v.tub); const k = g.t === 'tray' ? g.k : g.t, v = g.t === 'tray' ? { x: K.tray.x, z: K.tray.z, y: K.tray.y - .01, r: .17, h: .05 } : SUPPLY[g.t] && X[g.t];
+  if (PT()) return PT().next(); const g = next_(); if (hand.n || g.id === 'bin' || g.id === 'tin') return g; const tb = Object.values(X).find(v => v.tub); const k = g.t === 'tray' ? g.k : g.t, v = g.t === 'tray' ? { x: K.tray.x, z: K.tray.z, y: K.tray.y - .01, r: .17, h: .05 } : SUPPLY[g.t] && X[g.t];
   const kd = SUPPLY[k] || k, none = v && k && !g.b && (TUB[k] || kd === 'pm' || kd === 'sh') && !inside(v, b => (kd === 'sh' ? isShell(b.kind) : b.kind === kd) && !b.bad && !(kd === 'lim' && !RDY.lim(b))).length;
   if (tb && !none && inside(tb).length < tb.n0 && !S.carry && !R.tool && !['fix', 'much', 'prawn'].includes(g.id) && !(S.raw && g.id === 'wash')) return { ...g, id: 'tub', title: TXT.tub[0], th: TXT.tub[1], why: TXT.tub[2], cue: '', t: 'fridge', l: 'Put the tub back', w: `You have enough out. Put the lid on the ${TUB[tb.tub.k].toLowerCase()} and slide the tub back into the fridge.`, k: undefined, b: undefined };
   if (!none && v && !g.b && SUPPLY[k] && kd !== 'sh') { const l = inside(v, b => !b.held && !b.floor); if (l.some(b => b.kind !== kd)) { const m = l.filter(b => b.kind === kd && !b.bad); if (m.length) { g.b = m.reduce((a, b) => b.p[1] > a.p[1] ? b : a); g.k = kd; } } }
@@ -182,14 +184,14 @@ function check(s) {
 }
 /** the tongue, as five bars. Each row: name, how much 0..1, where it should be, one word */
 export function flavour(s) {
-  if (PT()) return pt.flavour(s);
+  if (PT()) return PT().flavour(s);
   const c = v => Math.min(1, Math.max(0, v)), a = s.ar, h = (a.lg + a.gal + a.mk + a.shal * .5) / 3.5, w = (v, lo, hi, n) => v < lo * .35 ? n[0] : v < lo ? n[1] : v <= hi ? n[2] : n[3], row = (n, v, lo, hi, t) => ({ n, v: c(v), lo, hi, w: w(v, lo, hi, t), ok: v >= lo && v <= hi });
   const l = [row('Sour', s.sour / 3.2, .16, .74, ['none yet', 'too little', 'bright', 'too much']), row('Salty', s.salt / 5.2, .285, .68, ['none yet', 'flat', 'right', 'too salty']), row('Hot', s.chil / 1.2, .06, .72, ['none', 'gentle', 'lively', 'fierce']), row('Herbs', h / 1.7, .15, .80, ['none yet', 'faint', 'fragrant', 'overpowering']), row('Prawn', s.shell, .32, 1, ['watery', 'thin', 'deep', 'deep'])];
   if (style === 'creamy') l.push(row('Creamy', s.milk * 1.0, .14, .72, ['none yet', 'a little', 'smooth', 'heavy'])); if (s !== se) { l[0].wait = true; if (!(s.sour > .3)) { l[0].w = 'lime waits in the bowl'; l[0].ok = true; } } return l;
 }
-export function taste(s) { if (PT()) return pt.taste(s); const l = check(s), bad = l.filter(q => !q[2]).filter(q => q[0] !== 'Lime' || s === se); const raw = items.some(b => b.liq?.S === s && (b.kind === 'pm' || b.bad) && b.cook < .4); if (raw) return 'Do not taste it yet. There is raw prawn in there.'; return bad.length ? `${bad[0][0]}: ${bad[0][1]}` : s === se ? 'That is it. Hot, sour, salty and fragrant.' : 'Good. Ready for prawns, and lime in the bowl.'; }
+export function taste(s) { if (PT()) return PT().taste(s); const l = check(s), bad = l.filter(q => !q[2]).filter(q => q[0] !== 'Lime' || s === se); const raw = items.some(b => b.liq?.S === s && (b.kind === 'pm' || b.bad) && b.cook < .4); if (raw) return 'Do not taste it yet. There is raw prawn in there.'; return bad.length ? `${bad[0][0]}: ${bad[0][1]}` : s === se ? 'That is it. Hot, sour, salty and fragrant.' : 'Good. Ready for prawns, and lime in the bowl.'; }
 export function result() {
-  if (PT()) return pt.result();
+  if (PT()) return PT().result();
   const l = check(se), inn = items.filter(b => b.liq?.S === se || inside(X.serve).includes(b)), pm = inn.filter(b => b.kind === 'pm' || b.kind === 'prawn'), sec = pm.length ? pm.reduce((a, b) => a + (b.sec || 0), 0) / pm.length : 0, i = 1;
   l.splice(i, 0, !pm.length ? ['Prawns', 'None in the bowl. Fix: ladle a few over from the small pot.', 0] : pm.some(b => b.cook < .4) ? ['Prawns', `Still raw in the middle after ${sec | 0} seconds. Fix: tip the bowl back in the pot and simmer it one minute.`, 0] : sec > 110 ? ['Prawns', `${sec | 0} seconds in hot broth is too long, so they are tight. Fix: keep the broth, cook a few new prawns for 40 seconds and swap them in.`, 0] : ['Prawns', `${sec | 0} seconds in the hot broth. Tender.`, 1]);
   if (pm.some(b => b.kind === 'prawn')) l.push(['Peeling', 'Some still wear their shell. Messy to eat, though many cooks serve it that way.', 1]); if (pm.some(b => b.parts.some(p => p.kind === 'pm' && p.A[0] < .5))) l.push(['Vein', 'Some prawns still have the dark vein. It is safe, only a little gritty. Next time run the knife along the back.', 0]); if (inn.some(b => isShell(b.kind))) l.push(['Shells', 'Bits of shell in the bowl. Fix: just pick them out with the ladle.', 0]); if (style === 'creamy') l.push(se.split > .3 ? ['Coconut', 'It boiled hard and split. Fix: stir a splash of fresh cream in off the heat.', 0] : se.milk > .15 || se.milkT > .15 ? ['Coconut', 'Smooth.', 1] : ['Coconut', 'No coconut cream, so this is a clear one.', 1]);

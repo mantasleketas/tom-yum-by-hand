@@ -1,10 +1,12 @@
 # Tom Yum, By Hand
 
-A first-person cooking lesson in the browser. You cook tom yum goong, clear or creamy, or pad thai with prawns. A card suggests what to do next and explains why, but you are free to do things in any order. Pick up any bowl or pot, tip it, cut things wherever you like, and make a mess. When something goes wrong, the card shows the quickest way to fix it.
+A first-person cooking lesson in the browser. You cook tom yum goong, clear or creamy, pad thai with prawns, or šaltibarščiai, the cold pink beetroot soup from Lithuania. A card suggests what to do next and explains why, but you are free to do things in any order. Pick up any bowl or pot, tip it, cut things wherever you like, and make a mess. When something goes wrong, the card shows the quickest way to fix it.
 
 ![The finished bowl](screenshots/finished-bowl.jpg)
 
 ![Chopping lemongrass](screenshots/chopping.jpg)
+
+![Šaltibarščiai with mashed potato](screenshots/saltibarsciai.jpg)
 
 | Washing hands | Creamy broth |
 | --- | --- |
@@ -35,6 +37,8 @@ Then open <http://localhost:8000>. You need an internet connection, because thre
 | Hold with the spatula in the wok | Scoop, turn and toss. Click to lift something out |
 | Hold with the scourer | Rub old grease off the pots, the stove and the tray, with hot soapy water |
 | Click the tin beside the small pot | Tasting spoons. When the water goes murky, tip it into the sink, rinse, refill and wash the spoons |
+| Click the pressure cooker lid | Put it on, then hold to turn and lock it. Hold the valve in the middle to let the steam out. It will not open under pressure |
+| Hold with the masher | Mash the potatoes, or anything else in a bowl |
 | Drag on the board | Sweep the pieces together with your hand or the cleaver. With the cleaver, click a bowl and they slide in |
 | Scroll, or Z / X | Turn the cleaver before you cut |
 | Right click or Q | Put it down, or step back |
@@ -53,6 +57,10 @@ It also has touch controls for phones.
 | `lesson.js` | Everything your hands can do |
 | `guide.js` | The suggestions, tasting and final verdict |
 | `padthai.js` | The same for pad thai |
+| `salti.js` | The same for šaltibarščiai |
+| `beetplay.js` | Pressure cooking, peeling, grating, mashing and chilling |
+| `beetfood.js` | Shapes and surfaces of the šaltibarščiai ingredients |
+| `saltiware.js` | The pressure cooker lid, grater, masher, bottles and bowls |
 | `wok.js` | What heat, oil and sauce do in the wok, and how noodles boil |
 | `padfood.js` | Shapes and surfaces of the pad thai ingredients |
 | `engine.js` | Hands, tools, camera, heat and cooking |
@@ -71,5 +79,7 @@ It also has touch controls for phones.
 - [Hot Thai Kitchen: tom yum goong](https://hot-thai-kitchen.com/tom-yum-goong)
 - [Hot Thai Kitchen: creamy tom yum](https://hot-thai-kitchen.com/creamy-tom-yum)
 - [Blue Elephant: phad thai with prawns](https://blueelephant.com/recipes/phad-thai-with-prawns/). Their page uses a ready-made sauce, so the tamarind sauce in the lesson is the traditional one.
+- [Go Vilnius: šaltibarščiai](https://www.govilnius.lt/coolest-way-to-start-summer-vilnius-pink-soup-fest-), [LRT: tips from a food expert](https://www.lrt.lt/en/news-in-english/19/2577461/making-and-savouring-lithuania-s-iconic-pink-soup-tips-from-a-food-expert) and [EU-Conexus recipe (PDF)](https://www.eu-conexus.eu/wp-content/uploads/2021/03/recept-ig_fb-Saltibarsciai.pdf)
+- [Letty's Kitchen: beets in a pressure cooker](https://www.lettyskitchen.com/how-to-cook-beets-pressure-cooker/)
 
 Built with [three.js](https://threejs.org).

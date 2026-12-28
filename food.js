@@ -27,10 +27,10 @@ export function canvasTex(w, h, draw, srgb = true, repeat = true) {
 
 /* ---------- things under the surface of a soup take on its colour ---------- */
 const v4 = n => Array.from({ length: n }, () => new THREE.Vector4());
-export const SUB = { uLq: { value: v4(3) }, uLb: { value: v4(3) }, uLs: { value: v4(3) }, uTime: { value: 0 } };
+export const SUB = { uLq: { value: v4(4) }, uLb: { value: v4(4) }, uLs: { value: v4(4) }, uTime: { value: 0 } };
 const SUBG = `
-uniform vec4 uLq[3]; uniform vec4 uLb[3]; uniform vec4 uLs[3]; uniform float uTime; varying vec3 vWp;
-vec3 soak(vec3 L, vec3 eye){ for(int i=0;i<3;i++){ vec2 q=vWp.xz-uLq[i].xy; if(uLq[i].z>0. && dot(q,q)<uLq[i].z*uLq[i].z && vWp.y<uLq[i].w && vWp.y>uLb[i].w){ vec3 V=normalize(eye-vWp); float d=(uLq[i].w-vWp.y)*(1.+.75/max(.45,V.y));
+uniform vec4 uLq[4]; uniform vec4 uLb[4]; uniform vec4 uLs[4]; uniform float uTime; varying vec3 vWp;
+vec3 soak(vec3 L, vec3 eye){ for(int i=0;i<4;i++){ vec2 q=vWp.xz-uLq[i].xy; if(uLq[i].z>0. && dot(q,q)<uLq[i].z*uLq[i].z && vWp.y<uLq[i].w && vWp.y>uLb[i].w){ vec3 V=normalize(eye-vWp); float d=(uLq[i].w-vWp.y)*(1.+.75/max(.45,V.y));
   vec2 cp=vWp.xz*62.; float ca=0.; for(int j=0;j<3;j++){ cp=mat2(.80,.60,-.60,.80)*cp*1.22; cp+=sin(cp.yx+uTime*vec2(1.3,1.1)+float(j)*2.)*.95; ca+=(1.-abs(sin(cp.x)))*(1.-abs(sin(cp.y))); } L*=1.+(ca*.33-.13)*1.1*exp(-uLs[i].w*.025)*smoothstep(.004,.04,uLq[i].w-vWp.y); vec3 T=exp(-uLb[i].xyz*d-uLs[i].w*d); L=L*T+uLs[i].xyz*(1.-exp(-uLs[i].w*d)); } } return L; }
 `;
 export function soak(m, extra) {
