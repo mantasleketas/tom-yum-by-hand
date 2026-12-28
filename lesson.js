@@ -32,7 +32,7 @@ export function* lesson(which) {
   for (;;) {
     yield; if (S.help) { S.help = false; yield* peelRest(); continue; } if (S.back) { S.back = false; yield* putDown(); continue; }
     if (S.swap) { S.swap = false; if (R.tool === T.knife && L.held.length) { const x = clamp(body.x + .02, -1.4, 1.35), u = under(x, -.42) || under(x, -.52); yield* cutHand(u?.c && !u.big && !(u.tub && !u.open) ? u : null, x, -.40); continue; } if (L.ves && !R.tool && !R.held.length && !L.ves.busy) { yield* carry(L.ves); continue; } }
-    if (S.force) { const n = S.force; S.force = null; S.click = false; /* a second press on a tag that has already done its job */ if (S.byTag && S.T - (S.tagL?.[2] ?? S.T) > .25 && (UI.targets[0] !== n || (UI.label || '') !== S.tagL[1])) { S.byTag = false; continue; } near(n); yield* act(n, true); if (!S.force) S.byTag = false; continue; } if (!S.click) continue; S.click = false;
+    if (S.force) { const n = S.force; S.force = null; S.click = false; /* a second press on a tag that has already done its job */ if (S.byTag && S.T - (S.tagL?.[2] ?? S.T) > .25 && (UI.targets[0] !== n || (UI.label || '') !== S.tagL[1])) { S.byTag = false; continue; } yield* go(n); yield* act(n, true); if (!S.force) S.byTag = false; continue; } if (!S.click) continue; S.click = false;
     const h = lookAt() || {}, food = hand.n, H = hand.h, O = H.o, free = !O.tool && !O.ves && !O.held.length && !S.full; let n = h.n;
     /* with the cleaver in the right hand, a held button cuts: what the left hand holds, or what lies in the bowl */
     if (R.tool === T.knife && !S.byTag) { const v = h.v?.c && !isBottle(n) || n === 'mortar' ? h.v : null, p = onTable(TOP + .02); if (L.held.length ? (v || n === 'board' || !n && Math.abs(p.x) < 1.6 && p.z > -.95 && p.z < -.22) : v && !pots[v.name]?.on && !(v.tub && !v.open) && inside(v).some(CUTTABLE)) { if (yield* longPress()) { near(n || 'board'); if (L.held.length) yield* cutHand(n === 'board' ? { x: B.x, z: B.z, y: BY, h: .012 } : v === K.mortar ? { ...moV, x: moV.x, z: moV.z, y: TOP, h: .115 } : v, p.x, p.z); else if (n === 'mortar') note('The pestle does that better in here.'); else yield* chopIn(v); S.click = false; continue; } } }
@@ -59,6 +59,8 @@ export function* lesson(which) {
     n ||= pick(ALL); if (!n) { if (view.shot) shot(null); continue; } near(n); yield* act(n);
   }
 }
+/** a tag can point at something at the other end of the table: walk there first, then reach */
+function* go(n) { near(n); let t = 0; while (view.walk !== null && !view.shot && Math.abs(view.walk - body.x) > .42 && t < 1.6) t += yield; }
 const inVessel = b => Object.values(X).some(v => v.c && Math.hypot(b.p[0] - v.x, b.p[2] - v.z) < v.r && b.p[1] < v.y + v.h + .05 && b.p[1] > v.y - .02);
 function* act(n, forced) {
   if (n.startsWith('knob')) return yield* knob(Object.keys(KNOB).find(k => KNOB[k] === n), forced);

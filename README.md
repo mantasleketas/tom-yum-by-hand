@@ -1,6 +1,6 @@
 # Tom Yum, By Hand
 
-A first-person cooking lesson in the browser. You cook one pot of tom yum goong, clear or creamy. A card suggests what to do next and explains why, but you are free to do things in any order. Pick up any bowl or pot, tip it, cut things wherever you like, and make a mess. When something goes wrong, the card shows the quickest way to fix it.
+A first-person cooking lesson in the browser. You cook tom yum goong, clear or creamy, or pad thai with prawns. A card suggests what to do next and explains why, but you are free to do things in any order. Pick up any bowl or pot, tip it, cut things wherever you like, and make a mess. When something goes wrong, the card shows the quickest way to fix it.
 
 ![The finished bowl](screenshots/finished-bowl.jpg)
 
@@ -32,6 +32,8 @@ Then open <http://localhost:8000>. You need an internet connection, because thre
 | Pick up something else while one hand is full | The other hand takes it |
 | E | Swap hands. With the cleaver and some food, cut the food in your hand |
 | Hold on a bowl with the cleaver | Chop in the bowl, or cut the food in your hand over it |
+| Hold with the spatula in the wok | Scoop, turn and toss. Click to lift something out |
+| Hold with the scourer | Rub old grease off the pots, the stove and the tray, with hot soapy water |
 | Click the tin beside the small pot | Tasting spoons. When the water goes murky, tip it into the sink, rinse, refill and wash the spoons |
 | Drag on the board | Sweep the pieces together with your hand or the cleaver. With the cleaver, click a bowl and they slide in |
 | Scroll, or Z / X | Turn the cleaver before you cut |
@@ -50,10 +52,15 @@ It also has touch controls for phones.
 | `main.js` | Start-up, input, on-screen text and the game loop |
 | `lesson.js` | Everything your hands can do |
 | `guide.js` | The suggestions, tasting and final verdict |
+| `padthai.js` | The same for pad thai |
+| `wok.js` | What heat, oil and sauce do in the wok, and how noodles boil |
+| `padfood.js` | Shapes and surfaces of the pad thai ingredients |
 | `engine.js` | Hands, tools, camera, heat and cooking |
 | `kitchen.js` | The room, pots, bowls and tools |
 | `food.js` | Shapes and surfaces of the ingredients |
 | `hands.js` | The hands |
+| `body.js` | The chef's body and arms |
+| `wear.js` | Knife marks, stains and grease you can clean |
 | `soup.js` | Liquid, colour, oil, foam and bubbles |
 | `physics.js` | How ingredients fall, pile up and float |
 | `render.js` | Lighting, shadows and focus |
@@ -63,5 +70,6 @@ It also has touch controls for phones.
 
 - [Hot Thai Kitchen: tom yum goong](https://hot-thai-kitchen.com/tom-yum-goong)
 - [Hot Thai Kitchen: creamy tom yum](https://hot-thai-kitchen.com/creamy-tom-yum)
+- [Blue Elephant: phad thai with prawns](https://blueelephant.com/recipes/phad-thai-with-prawns/). Their page uses a ready-made sauce, so the tamarind sauce in the lesson is the traditional one.
 
 Built with [three.js](https://threejs.org).
