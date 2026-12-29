@@ -26,14 +26,15 @@ Then open <http://localhost:8000>. You need an internet connection, because thre
 
 | Input | Action |
 | --- | --- |
-| Click | Pick up, put down or use whatever you point at, including bowls and pots |
+| Left click | Your left hand picks up or puts down what you point at, bowls and pots too |
+| Right click | Your right hand does the same. It holds the cleaver, the ladle and the other tools, so with the cleaver it cuts |
 | Hold | Tip a bowl, pour a bottle, peel, tear, pound, stir, scrub. Move while you pour to pour a line |
 | Hold on food | Your left hand hangs over the pile. Let go to take a handful |
 | Click the red or blue tap | Hot or cold, both together are warm. It runs until you turn it off. Hold a pot, bowl or the jug under it to fill it |
 | Hold with the dish soap | Squeeze some into a bowl of water. It sinks to the bottom until something moves the water |
 | Click a bowl of water with the scourer or sponge | Dip it. Hot and soapy water lifts grease, cold water hardly does |
 | Click the fridge, or the Fridge button | Spare food in labelled tubs. Take one out, lift the lid, grab what you need and put the tub back |
-| Pick up something else while one hand is full | The other hand takes it |
+| A job for two hands | What you were holding is put down first, by itself |
 | E | Swap hands. With the cleaver and some food, cut the food in your hand. At the board, lift it and tip it over a bowl or a pot |
 | Hold on a bowl with the cleaver | Chop in the bowl, or cut the food in your hand over it |
 | Hold with the spatula in the wok | Scoop, turn and toss. Click to lift something out |
@@ -43,10 +44,10 @@ Then open <http://localhost:8000>. You need an internet connection, because thre
 | Hold with the masher | Mash the potatoes, or anything else in a bowl |
 | Drag on the board | Push the pieces along with your hand or the cleaver. Let go over a bowl, or click one, and everything slides in |
 | Scroll, or Z / X | Turn the food on the board, to cut it the other way |
-| Right click or Q | Put it down, or step back |
+| Q | Put it down, or step back |
 | A / D or left / right | Walk along the table |
 | W / S or up / down | Lean in over the pot or table, and back |
-| R, the Recipe button, or the sheet on the window sill | The full recipe with every quantity and step. The kitchen waits while you read |
+| R, the Recipe button, or the sheet on the window sill | The handwritten recipe, held in your hand. Click to turn it over, scroll to bring it closer. The kitchen waits while you read |
 | Hold still with the cleaver, or use the mortar | Smash. It takes a longer press on the board, the pestle is easier |
 | Esc | Pause |
 

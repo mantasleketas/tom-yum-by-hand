@@ -6,7 +6,7 @@ import { foodMat, noise } from './food.js';
 import { level } from './sound.js';
 import { tapSet } from './suds.js';
 K.v.kef.left = K.v.kef.full = 1; K.v.mil.left = K.v.mil.full = .5;
-import { note, LOG, UI, cur, lad, enter, exit, leave, near, push, stow, freeL, KN, NAME, potOf, vessel, isBottle, toPulp, said, rimAt, crouch, fLook, under, toSink, takeLadle } from './lesson.js';
+import { note, LOG, UI, cur, lad, enter, exit, leave, near, push, stow, freeL, KN, NAME, potOf, vessel, isBottle, toPulp, said, rimAt, crouch, fLook, under, toSink, takeLadle, freeUp, clearHands } from './lesson.js';
 const X = K.v, st = pots.stock, so = pots.soup, mx = pots.mix, se = pots.serve, LID = K.lid, hyp = Math.hypot, E = new THREE.Euler(), Q = new THREE.Quaternion(), q1 = new THREE.Quaternion(), v1 = V();
 const lin = c => ((c + .055) / 1.055) ** 2.4, L3 = (...a) => a.map(lin);
 export const VEG = ['bsh', 'beet', 'cuc', 'spo', 'dil'];
@@ -26,7 +26,7 @@ function* lidOff() { PC.on = false; st.lid = false; if (st.T > 70) for (let i = 
 const freeR = function* () { if (R.tool || S.full) yield* stow(); };
 /** close to the lid: hold the handle to turn it, click to lift it, hold the valve to let the steam out */
 function* lidMode() {
-  yield* freeR(); if (R.held.length) return note('Your right hand is full. Put that down first.'); near('stock'); body.x = st.x + .14; if (!PC.on) { yield* lidOn(); LOG.lidOn = true; }
+  yield* freeR(); if (R.held.length) yield* freeUp(R); near('stock'); body.x = st.x + .14; if (!PC.on) { yield* lidOn(); LOG.lidOn = true; }
   enter('pclid', 'Step back'); const y = st.v.y + st.v.h; shot(V(st.x + .10, y + .33, st.z + .33), V(st.x + .045, y - .015, st.z + .035), 46, .4); let dir = 0, dn = 0, done = false, wob = 0, off = false;
   for (;;) {
     const dt = yield, p = onTable(y + .02), vx = hyp(p.x - st.x, p.z - st.z), onV = vx < .055 && PC.lock >= 1 && PC.P > .02, onL = vx < .34; if (leave(() => onL)) break;
@@ -56,7 +56,7 @@ export const isWhole = b => !b.cutUp, peeled = b => gone(b) > .85;
 const upTo = (h, c, off) => { pinchAt(h, c, off); pinchAt(h, c, off); };
 /** both hands: the left one holds it, the thumb of the right one rubs the skin off over the bowl of peelings */
 function* peelMode(H) {
-  let b = H.held[0]; const v = X.peeled, egg = b.kind === 'egg'; if (H === R) { if (L.held.length) return note('Peeling takes both hands. Put the other thing down first.'); yield* freeL(); yield* both(hTo(R, { p: V(v.x + .05, v.y + .20, v.z + .10) }, .4), hTo(L, { p: V(v.x - .05, v.y + .20, v.z + .10), roll: 0, pitch: .3, pose: 'reach' }, .4)); R.held.length = 0; R.pin = R.wrap = R.carry = false; holdIn(L, b); R.idle = true; } else { if (R.held.length) return note('Peeling takes both hands. Put the other thing down first.'); yield* freeR(); }
+  let b = H.held[0]; const v = X.peeled, egg = b.kind === 'egg'; if (H === R) { if (L.held.length) { yield* freeUp(L); hand.last = R; } yield* freeL(); yield* both(hTo(R, { p: V(v.x + .05, v.y + .20, v.z + .10) }, .4), hTo(L, { p: V(v.x - .05, v.y + .20, v.z + .10), roll: 0, pitch: .3, pose: 'reach' }, .4)); R.held.length = 0; R.pin = R.wrap = R.carry = false; holdIn(L, b); R.idle = true; } else { if (R.held.length) { yield* freeUp(R); hand.last = L; } yield* freeR(); }
   enter('peeled', 'Stop peeling'); body.x = v.x + .03; const C = V(v.x, v.y + v.h + .098, v.z + .030); shot(V(C.x + .01, C.y + .21, C.z + .21), V(C.x, C.y - .015, C.z - .005), 38, .5); /* the forearms come in from both sides and the food lies between the palms */ const lay = q => { q.slot = [0, -.018 - (q.kind === 'heg' ? .022 : q.R), -.080]; }; let sq = 0; const qL = aimQ(L, C, { dir: [.80, -.20, .55], roll: -1.9 }), seat = () => { const s = b.slot; return v1.set(s[0] * L.side, s[1], s[2]).applyQuaternion(qL).negate().add(C).addScaledVector(V(0, -.050, -.02), sq); }; { const p0 = L.p.clone(), q0 = L.q.clone(), s0 = [...(b.slot || [0, -.05, -.066])]; lay(b); const s1 = [...b.slot]; b.slot = s0; L.h.pose = 'cup'; L.idle = L.carry = false; L.free = true; L.fq.copy(q0); yield* glide(.55, e => { for (let i = 0; i < 3; i++) b.slot[i] = lerp(s0[i], s1[i], e); L.fq.slerpQuaternions(q0, qL, e); L.p.lerpVectors(p0, seat().clone(), e); }); }
   let sh = null; const raw = egg && b.cook < .45, cool = (b.hot || 0) < .4, ck = b.cook;
   if (egg) { for (let i = 0; i < 2; i++) { yield* glide(.13, e => { sq = e; L.p.copy(seat()); }); sfx.crack(); yield* glide(.16, e => { sq = 1 - e; L.p.copy(seat()); }); }
@@ -78,7 +78,7 @@ function* peelMode(H) {
 /** the left hand holds the grater over the bowl, the right one rubs the beetroot down along it */
 function* grateMode(H) {
   let b = H.held[0]; const v = X.grb, g = T.grater; if (v.lift) return note('Put the green-rimmed bowl on the table first.'); if (H.held.length > 1) return note('One at a time.');
-  if (H === L) { if (R.held.length) return note('Grating takes both hands. Put the other thing down first.'); yield* freeR(); yield* both(hTo(L, { p: V(v.x - .04, v.y + .22, v.z + .12) }, .4), hTo(R, { p: V(v.x + .06, v.y + .22, v.z + .12), roll: 0, pitch: .3, pose: 'reach' }, .4)); L.held.length = 0; L.pin = L.wrap = L.carry = false; holdIn(R, b); L.idle = true; } else yield* freeL();
+  if (H === L) { if (R.held.length) { yield* freeUp(R); hand.last = L; } yield* freeR(); yield* both(hTo(L, { p: V(v.x - .04, v.y + .22, v.z + .12) }, .4), hTo(R, { p: V(v.x + .06, v.y + .22, v.z + .12), roll: 0, pitch: .3, pose: 'reach' }, .4)); L.held.length = 0; L.pin = L.wrap = L.carry = false; holdIn(R, b); L.idle = true; } else yield* freeL();
   enter('grb', 'Stop grating'); body.x = v.x + .02; const sl = -.52, C = V(v.x + .012, v.y + v.h + .040, v.z + .004), al = V(Math.cos(sl), Math.sin(sl), 0), nr = V(-Math.sin(sl), Math.cos(sl), 0); shot(V(v.x + .05, v.y + v.h + .30, v.z + .30), V(v.x + .005, v.y + v.h + .030, v.z), 41, .5); yield* take(L, g, .35); yield* tTo(g, C, [0, 0, sl], .5, .05);
   let f = b.R * .97, ph = 0, u = -.8, up = 0, dug = 0, end = false; const at = (u_, lift) => C.clone().addScaledVector(al, u_ * .042).addScaledVector(nr, f + .003 + lift), move = (p, k) => { const o = v1.copy(R.p).sub(V(...b.p)); R.p.lerp(p.add(o), k); };
   yield* hTo(R, { roll: -.10, pitch: .42, yaw: 0, pose: 'hold' }, .25);
@@ -119,7 +119,7 @@ const sheet = v => {
 };
 const sheets = () => { for (const v of Object.values(K.all)) { if (!v.c || !v.g || v === K.board || v === K.stone || v === K.tray || v.name === 'bin') continue; const l = v.lift && v !== R.ves && v !== L.ves && S.carry !== v.name ? [] : inside(v, b => b.kind === 'msh' && !b.held); if (!l.length && !v.mashS) continue; if (l.length > 2) v.mashS ||= sheet(v); v.mashS?.step(l, v.g.quaternion.w < .9990); } };
 function* mashMode(v) {
-  if (R.tool !== T.masher) { yield* freeR(); if (R.held.length) return note('Your right hand is full.'); yield* take(R, T.masher, .35); } if (v.lift) return; enter(v.name, 'Put the masher down'); near(v.name); body.x = clamp(v.x - .04, -1.5, 1.4); shot(V(v.x + .02, v.y + v.h + .30, v.z + .235), V(v.x, v.y + .035, v.z), 41, .5); const ry = v.y + .012, hold = !L.tool && !L.held.length && !L.ves; if (hold) { yield* hTo(L, { p: V(v.x, v.y, v.z).add(rimAt(v, -1)), roll: -.9, pitch: .2, yaw: 0, pose: 'hold' }, .35); L.free = true; L.fq.copy(L.q); }
+  if (R.tool !== T.masher) { yield* freeR(); if (R.held.length) yield* freeUp(R); yield* take(R, T.masher, .35); } if (v.lift) return; enter(v.name, 'Put the masher down'); near(v.name); body.x = clamp(v.x - .04, -1.5, 1.4); shot(V(v.x + .02, v.y + v.h + .30, v.z + .235), V(v.x, v.y + .035, v.z), 41, .5); const ry = v.y + .012, hold = !L.tool && !L.held.length && !L.ves; if (hold) { yield* hTo(L, { p: V(v.x, v.y, v.z).add(rimAt(v, -1)), roll: -.9, pitch: .2, yaw: 0, pose: 'hold' }, .35); L.free = true; L.fq.copy(L.q); }
   let ph = 0, y = .07, hit = false; const c = V(v.x, ry + .10, v.z), g = c.clone(); yield* tTo(T.masher, c, [0, 0, -.10], .35, .02);
   for (;;) {
     const dt = yield, m = onTable(v.y + .03), dx = m.x - v.x, dz = m.z - v.z, d = hyp(dx, dz), lim = Math.max(.01, v.r * .82 - .040), k = d > lim ? lim / d : 1; if (leave(() => d < v.r + .06)) break; S.click = false; const q = mashed(v), l = inside(v, b => b.kind === 'tat' || b.kind === 'msh'), M = lev(v), any = inside(v).length;
@@ -146,12 +146,12 @@ function* path(v, r, pts, d) { for (let i = 1; i < pts.length; i++) yield* glide
 const door = (a, b, d) => glide(d, e => { FR.door.rotation.y = lerp(a, b, e); }), topRow = on => FR.tubs.forEach((t, i) => { if (i < 3 && !t.v) t.g.visible = on; });
 function* grabRims(v) { const at = V(v.x, v.y, v.z); yield* both(hTo(R, { p: rimAt(v, 1).add(at), roll: -.9, pitch: .2, yaw: 0, pose: 'hold' }, .35), hTo(L, { p: rimAt(v, -1).add(at), roll: -.9, pitch: .2, yaw: 0, pose: 'hold' }, .35)); R.free = L.free = true; R.fq.copy(R.q); L.fq.copy(L.q); sfx.pick(); }
 export function* chillIn(v = X.mix) {
-  if (hand.n) return note('Put down what you are holding first.'); yield* freeR(); yield* freeL(); const s = pots[v.name]; if (!s?.on) return note('There is nothing in it to chill yet.'); near(v.name); yield* rest(.3); enter('fridge', ''); yield* grabRims(v); const a = V(v.x, v.y, v.z), r = rider(v); v.lift = true; const o = IN(); FR.inn.visible = true; topRow(false); go2(); yield* both(door(0, 1.95, .7), path(v, r, [a, a.clone().add(V(0, .14, .06)), V(FR.x - .10, TOP + .16, -.05)], [.35, .6])); fLook(); crouch(true); yield* path(v, r, [V(FR.x - .10, TOP + .16, -.05), V(FR.x - .04, .64, .02), o], [.55, .6]); sfx.set(); R.free = L.free = false; R.idle = L.idle = true; yield* door(1.95, 0, .5); sfx.set(); FR.inn.visible = false; topRow(true); crouch(false); exit(); shot(null);
+  if (hand.n) yield* clearHands(); yield* freeR(); yield* freeL(); const s = pots[v.name]; if (!s?.on) return note('There is nothing in it to chill yet.'); near(v.name); yield* rest(.3); enter('fridge', ''); yield* grabRims(v); const a = V(v.x, v.y, v.z), r = rider(v); v.lift = true; const o = IN(); FR.inn.visible = true; topRow(false); go2(); yield* both(door(0, 1.95, .7), path(v, r, [a, a.clone().add(V(0, .14, .06)), V(FR.x - .10, TOP + .16, -.05)], [.35, .6])); fLook(); crouch(true); yield* path(v, r, [V(FR.x - .10, TOP + .16, -.05), V(FR.x - .04, .64, .02), o], [.55, .6]); sfx.set(); R.free = L.free = false; R.idle = L.idle = true; yield* door(1.95, 0, .5); sfx.set(); FR.inn.visible = false; topRow(true); crouch(false); exit(); shot(null);
   S.chill = { v, s, r, t: 0, home: a, T0: s.T }; note('In the fridge. Half an hour lets the colour come out and the dill and salt settle in. Good time for the potatoes.');
 }
 const go2 = () => { view.walk = null; shot(null); };
 export function* chillOut() {
-  const c = S.chill, v = c.v; if (hand.n) return note('Put down what you are holding first.'); yield* freeR(); yield* freeL(); body.x = FR.x - .06; enter('fridge', ''); fLook(); crouch(true); yield* rest(.25); FR.inn.visible = true; topRow(false); yield* door(0, 1.95, .55); const o = IN(); yield* grabRims(v); yield* path(v, c.r, [o, V(FR.x - .04, .64, .02), V(FR.x - .10, TOP + .16, -.05)], [.5, .5]); crouch(false); shot(null); yield* both(door(1.95, 0, .5), path(v, c.r, [V(FR.x - .10, TOP + .16, -.05), c.home.clone().add(V(0, .10, .05)), c.home], [.5, .4])); FR.inn.visible = false; topRow(true); sfx.set(); c.r.free(); v.lift = false; R.free = L.free = false; R.idle = L.idle = true; LOG.chilled = Math.max(LOG.chilled || 0, c.t); S.chill = null; exit(); shot(null); relook();
+  const c = S.chill, v = c.v; if (hand.n) yield* clearHands(); yield* freeR(); yield* freeL(); body.x = FR.x - .06; enter('fridge', ''); fLook(); crouch(true); yield* rest(.25); FR.inn.visible = true; topRow(false); yield* door(0, 1.95, .55); const o = IN(); yield* grabRims(v); yield* path(v, c.r, [o, V(FR.x - .04, .64, .02), V(FR.x - .10, TOP + .16, -.05)], [.5, .5]); crouch(false); shot(null); yield* both(door(1.95, 0, .5), path(v, c.r, [V(FR.x - .10, TOP + .16, -.05), c.home.clone().add(V(0, .10, .05)), c.home], [.5, .4])); FR.inn.visible = false; topRow(true); sfx.set(); c.r.free(); v.lift = false; R.free = L.free = false; R.idle = L.idle = true; LOG.chilled = Math.max(LOG.chilled || 0, c.t); S.chill = null; exit(); shot(null); relook();
 }
 
 /* ---------- small things ---------- */
@@ -175,9 +175,9 @@ export function* held(n, H, k, s, v) {
 }
 const sv = () => X.serve;
 export function* act(n) {
-  if (n === 'pclid' || n === 'stock' && PC.on) { if (S.byTag && n === 'pclid' && hand.n && !R.held.length) { yield* freeR(); yield* lidMode(); return true; } if (R.held.length) { note('Your right hand is full. Put that down first.'); return true; } yield* lidMode(); return true; }
+  if (n === 'pclid' || n === 'stock' && PC.on) { if (S.byTag && n === 'pclid' && hand.n && !R.held.length) { yield* freeR(); yield* lidMode(); return true; } if (R.held.length) yield* freeUp(R); yield* lidMode(); return true; }
   if (R.tool === T.masher && vessel(n) && !isBottle(n) && n !== 'bin') { if (potOf(n)?.on && litres(potOf(n)) > .10) { note('Mashed in the water they turn to soup. Lift them out with the strainer first.', true); return true; } yield* mashMode(X[n]); return true; }
-  if (n === 'masher') { if (R.held.length) { note('Your right hand is full.'); return true; } if (R.tool === T.masher) { yield* put(R); return true; } yield* freeR(); yield* take(R, T.masher); yield* tTo(T.masher, V(clamp(body.x + .10, -1.2, 1.2), TOP + .20, -.45), [0, 0, -.1], .35); note('Click a bowl with cooked potatoes.'); return true; }
+  if (n === 'masher') { if (R.held.length) yield* freeUp(R); if (R.tool === T.masher) { yield* put(R); return true; } yield* freeR(); yield* take(R, T.masher); yield* tTo(T.masher, V(clamp(body.x + .10, -1.2, 1.2), TOP + .20, -.45), [0, 0, -.1], .35); note('Click a bowl with cooked potatoes.'); return true; }
   if (n === 'grater' && !hand.n) { note('Bring a peeled beetroot here and it goes over the green-rimmed bowl.'); return true; }
   if (n === 'fridge' && !hand.n) { if (S.chill) { yield* chillOut(); return true; } if (S.byTag && /chill|Soup in/i.test(said())) { yield* chillIn(); return true; } }
   if (n === 'mix' && S.byTag && /^Stir/.test(said()) && !lad() && !hand.n) { near('mix'); yield* takeLadle(); note('Hold the button in the bowl to stir.'); return true; } return false;
@@ -193,7 +193,7 @@ export function tipName(k) {
 }
 
 /* ---------- heat ---------- */
-const C0 = S.cook, inS = (s, f) => items.filter(b => !b.held && (b.liq?.S === s || hyp(b.p[0] - s.x, b.p[2] - s.z) < s.v.r && b.p[1] > s.v.y - .01 && b.p[1] < s.v.y + s.v.h) && f(b)); export { inS };
+const C0 = S.cook, inS = (s, f) => items.filter(b => !b.held && (b.liq?.S === s && hyp(b.p[0] - s.x, b.p[2] - s.z) < s.v.r + .03 || hyp(b.p[0] - s.x, b.p[2] - s.z) < s.v.r && b.p[1] > s.v.y - .01 && b.p[1] < s.v.y + s.v.h) && f(b)); export { inS };
 const CAN = { egg: 1.7, heg: 1.7, beet: 1.6, tat: 1.6, bsh: 1.3 };
 S.cook = {
   item(s, b, dt, fd) {
@@ -204,7 +204,7 @@ S.cook = {
     if (s.T > 70) { const a = b.amt ?? 1, z = a < .95 ? 1 / Math.max(.30, Math.sqrt(a)) : 1; b.cook = Math.min(CAN[k] || 1.02, b.cook + fd * (k === 'egg' ? 1 / 600 : RATE[k] || 1 / 300) * z * (s === st ? 1 + 3 * PC.P : 1) * sst(70, 96, s.T)); b.hot = 1; if (k === 'tat' && b.cook > 1.35 && !LOG.mushTat) { LOG.mushTat = 1; note('The potatoes are falling apart. Lift them out now and let them steam dry.', true); } } return true;
   },
   pot(s, dt, fd) {
-    if (S.dish !== 'salti') return C0.pot(s, dt, fd); if (s === st) cooker(dt, fd); if (!s.on || s.dry) return; const l = Math.max(.03, litres(s)); let whole = 0, cut = 0, n = 0; for (const b of inS(s, b => b.kind === 'beet' || b.kind === 'bsh' || b.kind === 'pul' && b.mx?.beet)) { const a = b.amt ?? 1; n++; if (b.kind === 'beet' && !b.cutUp) whole += a * (peeled(b) ? 2 : 1); else cut += a * (b.kind === 'beet' ? .55 : 1); }
+    if (S.dish !== 'salti') return C0.pot(s, dt, fd); if (s === st) cooker(dt, fd); if (!s.on || s.dry) return; if (s === st && PC.on) for (const b of inS(s, b => !b.liq && CAN[b.kind])) S.cook.item(s, b, dt, fd); /* under the lid the steam cooks what sticks out of the water too */ const l = Math.max(.03, litres(s)); let whole = 0, cut = 0, n = 0; for (const b of inS(s, b => b.kind === 'beet' || b.kind === 'bsh' || b.kind === 'pul' && b.mx?.beet)) { const a = b.amt ?? 1; n++; if (b.kind === 'beet' && !b.cutUp) whole += a * (peeled(b) ? 2 : 1); else cut += a * (b.kind === 'beet' ? .55 : 1); }
     if (s.T > 70) s.beet = Math.min(6, s.beet + fd * (whole * .00035 + cut * .0035) / l); else if (cut) { const goal = cut / l, k = 1 - Math.exp(-dt * (.012 + .16 * Math.min(1.5, Math.abs(s.stir)))); if (s.beet < goal) { s.beet += (goal - s.beet) * k; if (Math.abs(s.stir) > .15 && rnd() < dt * 5) { const q = inS(s, b => b.kind === 'bsh' || b.kind === 'beet' && b.cutUp), b = q[rnd(q.length) | 0]; if (b) s.splat(b.p[0], b.p[2], .030, [0, .16, 0], 1, 0); } } } s.redT = clamp(s.beet * .30, 0, 1.25); s.milkT = clamp(Math.max(s.kef * 1.3, s.milkT > .02 && !s.kef ? s.milkT : 0), 0, 1); void n;
     if (s.kef > .2 && s.T > 58) { s.split = Math.min(1, s.split + dt * .05); if (!LOG.curd) { LOG.curd = 1; note('The kefir is curdling. It must never get hot. Take it off the heat: this soup is eaten cold.', true); } }
   },
