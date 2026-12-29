@@ -4,6 +4,8 @@ import { THREE, V, clamp, lerp, rnd, sst, TOP, sfx, KIND, K, S, T, R, L, W, P, B
 import './wok.js';
 import { foodMat, noise } from './food.js';
 import { level } from './sound.js';
+import { tapSet } from './suds.js';
+K.v.kef.left = K.v.kef.full = 1; K.v.mil.left = K.v.mil.full = .5;
 import { note, LOG, UI, cur, lad, enter, exit, leave, near, push, stow, freeL, KN, NAME, potOf, vessel, isBottle, toPulp, said, rimAt, crouch, fLook, under, toSink, takeLadle } from './lesson.js';
 const X = K.v, st = pots.stock, so = pots.soup, mx = pots.mix, se = pots.serve, LID = K.lid, hyp = Math.hypot, E = new THREE.Euler(), Q = new THREE.Quaternion(), q1 = new THREE.Quaternion(), v1 = V();
 const lin = c => ((c + .055) / 1.055) ** 2.4, L3 = (...a) => a.map(lin);
@@ -154,11 +156,12 @@ export function* chillOut() {
 
 /* ---------- small things ---------- */
 /** hold food under the running tap */
-function* rinse(H) { const was = S.tap, hot0 = Math.max(...H.held.map(b => b.hot || 0)); body.x = Math.min(body.x, -1.30); view.walk = null; S.tap = true; yield* hTo(H, { p: hoverAt(H, V(SPOUT.x, TOP + .10, SPOUT.z + .004), .012), roll: 0, pitch: .4 }, .55, .04); let t = 0; UI.hint = hot0 > .4 ? 'Cooling it under the tap' : 'Rinsing'; while (t < 1.2 || H.held.some(b => (b.hot || 0) > .15) && t < 5) { const dt = yield; t += dt; H.p.x += Math.sin(t * 9) * .0006; for (const b of H.held) { b.hot = Math.max(0, (b.hot || 0) - dt * .32); b.rinsed = true; for (const p of b.parts) if (p.A[1] < 1) p.A[1] = Math.min(1, p.A[1] + dt * 2); b.dirty = true; } if (rnd() < .5) spray(SPOUT.x + rnd(-.02, .02), TOP + .11, SPOUT.z, 1, .15, [.9, .95, 1]); if (hot0 > .4 && rnd() < dt * 9) steam(SPOUT.x, TOP + .12, SPOUT.z, .9); } S.tap = was; UI.hint = ''; H.carry = true; }
+function* rinse(H) { const was = [S.tc, S.th], hot0 = Math.max(...H.held.map(b => b.hot || 0)); body.x = Math.min(body.x, -1.30); view.walk = null; tapSet(true, false); yield* hTo(H, { p: hoverAt(H, V(SPOUT.x, TOP + .10, SPOUT.z + .004), .012), roll: 0, pitch: .4 }, .55, .04); let t = 0; UI.hint = hot0 > .4 ? 'Cooling it under the tap' : 'Rinsing'; while (t < 1.2 || H.held.some(b => (b.hot || 0) > .15) && t < 5) { const dt = yield; t += dt; H.p.x += Math.sin(t * 9) * .0006; for (const b of H.held) { b.hot = Math.max(0, (b.hot || 0) - dt * .32); b.rinsed = true; for (const p of b.parts) if (p.A[1] < 1) p.A[1] = Math.min(1, p.A[1] + dt * 2); b.dirty = true; } if (rnd() < .5) spray(SPOUT.x + rnd(-.02, .02), TOP + .11, SPOUT.z, 1, .15, [.9, .95, 1]); if (hot0 > .4 && rnd() < dt * 9) steam(SPOUT.x, TOP + .12, SPOUT.z, .9); } tapSet(...was); UI.hint = ''; H.carry = true; }
 /** kefir and milk from the bottle. v litres, p where it lands, s the pot there */
 export function pourMilk(nm, v, fl, lip, p, s, lq) {
+  const bo = K.v[nm]; v = Math.min(v, bo.left); bo.left = Math.max(0, bo.left - v); if (bo.left < .0005) { bo.left = 0; sfx.plop(.4); note(nm === 'kef' ? 'That was the whole litre. If you want more, take the empty bottle to the fridge and swap it.' : 'That was all the milk. The fridge has another bottle.'); }
   if (s === st && PC.on) s = null; const u = s ? null : under(p.x, p.z, X[nm]); stream(lip, V(p.x, s ? s.on ? s.level : s.y0 : u?.c && u !== K.board ? u.y + .02 : TOP, p.z), lq.r * Math.sqrt(fl), lq);
-  if (s) { if (s.lv >= s.cap - .0005) { spillAt(s.v.x + s.v.r + .02, s.v.z + rnd(-.05, .06), v * .3, lq); if (rnd() < .1) note('It is running over the edge.', true); return v; } addLiquid(s, toLv(s, v), nm === 'kef' ? { T: 6, kef: 1, milkT: 1 } : { T: 8, milkT: .7 }); if (nm === 'mil' && s === mx) LOG.milkSoup = (LOG.milkSoup || 0) + v; if (rnd() < .7) s.splat(p.x + rnd(-.008, .008), p.z + rnd(-.008, .008), .026, [.34, 0, 0], 1, .10); s.stir = Math.max(s.stir, .40); return v; }
+  if (s) { if (s.lv >= s.cap - .0005) { spillAt(s.v.x + s.v.r + .02, s.v.z + rnd(-.05, .06), v * .3, lq); if (rnd() < .1) note('It is running over the edge.', true); return v; } addLiquid(s, toLv(s, v), nm === 'kef' ? { T: 6, kef: 1, milkT: 1 } : { T: 8, milkT: .7 }); if (nm === 'mil' && s === mx) LOG.milkSoup = (LOG.milkSoup || 0) + v; if (rnd() < .7) s.splat(p.x + rnd(-.008, .008), p.z + rnd(-.008, .008), .026, [.34, 0, 0], 1, .10); s.stir = Math.max(s.stir, .40); s.un = Math.min(1, (s.un || 0) + v * 1.4); return v; }
   if (u?.c && u !== K.board && u !== K.tray && u !== K.stone && inside(u, b => b.kind === 'tat' || b.kind === 'msh').length) { const M = lev(u); M.mil += v; if (nm === 'kef') LOG.kefMash = 1; return v; } if (!toSink(p)) { spillAt(p.x, p.z, v, lq); if (!LOG.spillN) { LOG.spillN = 1; note('That is the table. The sponge by the sink wipes it up.'); } } return v;
 }
 const canGrate = b => b.kind === 'beet' && (b.amt ?? 1) > .25;

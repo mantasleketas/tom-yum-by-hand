@@ -112,7 +112,8 @@ export const minGap = (A, B) => { let g = 9; for (const a of A) for (const b of 
 const LAG = [1, 0, 1.5, 3, 4.5];                       // fingers do not close all at once: the index leads, the little finger trails
 export function makeHands(scene) {
   const u = { uN: { value: nails }, uJ: { value: joints }, uDirt: { value: 0 }, uFoam: { value: 0 }, uWet: { value: 0 } };
-  const geo = build(), mat = foodMat(SKIN, u, { sheen: .25, sheenColor: new THREE.Color(.8, .3, .2), sheenRoughness: .5 });
+  const geo = build(); { /* inside the sleeve the arm gets thinner, so no skin comes through the cloth when the elbow folds */ const P = geo.attributes.position; let cx = 0, cy = 0, n = 0; for (let i = 0; i < P.count; i++) if (P.getZ(i) > .19) { cx += P.getX(i); cy += P.getY(i); n++; } cx /= n || 1; cy /= n || 1; for (let i = 0; i < P.count; i++) { const k = cl((P.getZ(i) - .178) / .034, 0, 1), q = 1 - .38 * k * k * (3 - 2 * k); if (k) P.setXY(i, cx + (P.getX(i) - cx) * q, cy + (P.getY(i) - cy) * q); } }
+  const mat = foodMat(SKIN, u, { sheen: .25, sheenColor: new THREE.Color(.8, .3, .2), sheenRoughness: .5 });
   const one = side => {
     const root = new THREE.Bone(), bones = [root], dig = DIG.map(f => { let par = root, base = V(0, 0, 0); return [0, 1, 2].map(i => { const b = new THREE.Bone(); b.position.copy(f.J[i]).sub(base); base = f.J[i]; par.add(b); par = b; bones.push(b); return b; }); });
     const fa = new THREE.Bone(); fa.position.copy(WR); root.add(fa); bones.push(fa);

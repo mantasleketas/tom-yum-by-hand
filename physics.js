@@ -6,7 +6,8 @@ export class Body {
     let a = 0, b = 0, c = 0; for (const [X, Y, Z, r] of sph) { const k = .4 * r * r + 4e-7; a += Y * Y + Z * Z + k; b += X * X + Z * Z + k; c += X * X + Y * Y + k; } const n = sph.length; this.ii = [n / a / mass, n / b / mass, n / c / mass];
     this.R = Math.max(...sph.map(q => Math.hypot(q[0], q[1], q[2]) + q[3])); this.still = 0; this.sleep = false; this.held = false; this.dens = 1; this.mu = .5; this.wet = 0; this.liq = null; this.dirty = true;
   }
-  wake() { this.sleep = false; this.still = 0; }
+  /** kept: a hand holds it in place on the board, so nothing sets it moving */
+  wake() { if (this.kept && !this.held) return; this.kept = false; this.sleep = false; this.still = 0; }
 }
 const T = [0, 0, 0], U = [0, 0, 0], A = [0, 0, 0], B2 = [0, 0, 0], N = [0, 0, 0], LP = [0, 0, 0];
 export const rot = (q, x, y, z, o) => { const a = 2 * (q[1] * z - q[2] * y), b = 2 * (q[2] * x - q[0] * z), c = 2 * (q[0] * y - q[1] * x); o[0] = x + q[3] * a + q[1] * c - q[2] * b; o[1] = y + q[3] * b + q[2] * a - q[0] * c; o[2] = z + q[3] * c + q[0] * b - q[1] * a; return o; };

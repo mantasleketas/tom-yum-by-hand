@@ -29,18 +29,20 @@ Then open <http://localhost:8000>. You need an internet connection, because thre
 | Click | Pick up, put down or use whatever you point at, including bowls and pots |
 | Hold | Tip a bowl, pour a bottle, peel, tear, pound, stir, scrub. Move while you pour to pour a line |
 | Hold on food | Your left hand hangs over the pile. Let go to take a handful |
-| Click the tap | It runs until you turn it off. Hold a pot, bowl or the jug under it to fill it |
+| Click the red or blue tap | Hot or cold, both together are warm. It runs until you turn it off. Hold a pot, bowl or the jug under it to fill it |
+| Hold with the dish soap | Squeeze some into a bowl of water. It sinks to the bottom until something moves the water |
+| Click a bowl of water with the scourer or sponge | Dip it. Hot and soapy water lifts grease, cold water hardly does |
 | Click the fridge, or the Fridge button | Spare food in labelled tubs. Take one out, lift the lid, grab what you need and put the tub back |
 | Pick up something else while one hand is full | The other hand takes it |
-| E | Swap hands. With the cleaver and some food, cut the food in your hand |
+| E | Swap hands. With the cleaver and some food, cut the food in your hand. At the board, lift it and tip it over a bowl or a pot |
 | Hold on a bowl with the cleaver | Chop in the bowl, or cut the food in your hand over it |
 | Hold with the spatula in the wok | Scoop, turn and toss. Click to lift something out |
-| Hold with the scourer | Rub old grease off the pots, the stove and the tray, with hot soapy water |
+| Hold with the scourer | Rub old grease off the pots, the stove and the tray |
 | Click the tin beside the small pot | Tasting spoons. When the water goes murky, tip it into the sink, rinse, refill and wash the spoons |
 | Click the pressure cooker lid | Put it on, then hold to turn and lock it. Hold the valve in the middle to let the steam out. It will not open under pressure |
 | Hold with the masher | Mash the potatoes, or anything else in a bowl |
-| Drag on the board | Sweep the pieces together with your hand or the cleaver. With the cleaver, click a bowl and they slide in |
-| Scroll, or Z / X | Turn the cleaver before you cut |
+| Drag on the board | Push the pieces along with your hand or the cleaver. Let go over a bowl, or click one, and everything slides in |
+| Scroll, or Z / X | Turn the food on the board, to cut it the other way |
 | Right click or Q | Put it down, or step back |
 | A / D or left / right | Walk along the table |
 | W / S or up / down | Lean in over the pot or table, and back |

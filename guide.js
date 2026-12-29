@@ -1,8 +1,9 @@
 // The teacher. It watches the state of the kitchen, suggests one next thing, and says when something is too much. It never blocks anything.
-import { S, R, L, T, K, hand, pots, litres, inside, items, isShell, grime, pud, fires, isRaw } from './engine.js';
+import { thinking, once, S, R, L, T, K, hand, pots, litres, inside, items, isShell, grime, pud, fires, isRaw } from './engine.js';
 import { LOG, X, onBoardV, moV, trayV, style, grp, mash, fried, bowlHere, blockBy, mode, lad, spi, note } from './lesson.js';
 import * as padthai from './padthai.js';
 import * as salti from './salti.js';
+import { spoilt } from './suds.js';
 /** pad thai and šaltibarščiai have a teacher of their own */
 const PT = () => S.dish === 'padthai' ? padthai : S.dish === 'salti' ? salti : null;
 const st = pots.stock, so = pots.soup, se = pots.serve, mm = s => `${s / 60 | 0}:${String(s % 60 | 0).padStart(2, '0')}`;
@@ -110,7 +111,17 @@ export function tinNext(G) {
     if (tj.murk > .4 || tj.film > .1 || tj.w < full * .5) return J('tin', 'Pick up the tin', tj.murk > .4 ? 'The water is murky. Lift the tin by its rim and tip everything into the sink.' : 'Lift the tin by its rim and take it to the tap.'); if (tj.sink) return J('sink', 'Pick up the spoons', 'Take the spoons out of the sink, one by one or by the handful, and wash them.'); }
   return null;
 }
+/** what goes in gets stirred before the next thing, and before anyone tastes it. Soap in the food comes before everything */
 export function next() {
+  return thinking(next1);
+}
+function next1() {
+  const g = plan_(), s = S.dish === 'salti' ? pots.mix : pots.soup, bad = spoilt(), h = (t, l, w, id, title, th, why) => ({ ...g, id, title, th, why, cue: '', t, l, w, k: undefined, b: undefined, v: undefined, L: undefined });
+  if (bad) return h(S.carry === bad.name ? 'sink' : bad.name, S.carry === bad.name ? 'Tip it out here' : 'Pick it up', `There is dish soap in it. Tip it into the sink, rinse the pot, and make just that pot again. Everything else can stay.`, 'fix', 'Soap in the food', '', 'Soap is for the washing bowl. Once it is in the food, nothing takes it out again.');
+  if (!(s?.on && !s.dry && s.un > .4)) { if (s) s.unId = null; return g; } s.unId ||= g.id; if (g.id === s.unId || ['fix', 'much', 'bin', 'tin', 'wash', 'tub'].includes(g.id) || S.carry || hand.n || S.full || S.chill || s.v.lift || items.some(b => b.kind === 'pm' && b.liq?.S === s && b.cook < .5)) return g;
+  const ld = R.tool === T.ladle || L.tool === T.ladle; return h(ld ? s.name : 'ladle', ld ? 'Stir it here' : 'Take the ladle', 'What you just added still sits where it fell. Hold the button and do two or three slow rounds, down to the bottom.', 'stir', 'Stir it through', S.dish === 'salti' ? 'Išmaišyk' : 'คน · khon', 'Salt, sourness and sweetness do not spread by themselves. If you taste before you stir, you taste one spot and season it wrong.');
+}
+function plan_() {
   if (PT()) return PT().next(); const g = next_(); if (hand.n || g.id === 'bin' || g.id === 'tin') return g; const tb = Object.values(X).find(v => v.tub); const k = g.t === 'tray' ? g.k : g.t, v = g.t === 'tray' ? { x: K.tray.x, z: K.tray.z, y: K.tray.y - .01, r: .17, h: .05 } : SUPPLY[g.t] && X[g.t];
   const kd = SUPPLY[k] || k, none = v && k && !g.b && (TUB[k] || kd === 'pm' || kd === 'sh') && !inside(v, b => (kd === 'sh' ? isShell(b.kind) : b.kind === kd) && !b.bad && !(kd === 'lim' && !RDY.lim(b))).length;
   if (tb && !none && inside(tb).length < tb.n0 && !S.carry && !R.tool && !['fix', 'much', 'prawn'].includes(g.id) && !(S.raw && g.id === 'wash')) return { ...g, id: 'tub', title: TXT.tub[0], th: TXT.tub[1], why: TXT.tub[2], cue: '', t: 'fridge', l: 'Put the tub back', w: `You have enough out. Put the lid on the ${TUB[tb.tub.k].toLowerCase()} and slide the tub back into the fridge.`, k: undefined, b: undefined };

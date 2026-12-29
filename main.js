@@ -1,4 +1,4 @@
-import { $, G, S, V, K, R, L, W, items, drop, pots, spots, project, pick, view, body, shot, kill, killAll, go, tick, draw, quality, fillBowls, onFrame, T, setTool, touch, clamp, drawBody, spill, chef } from './engine.js';
+import { $, G, S, V, K, R, L, W, items, drop, pots, spots, project, pick, view, body, shot, kill, killAll, go, tick, draw, quality, markClick, fillBowls, onFrame, T, setTool, touch, clamp, drawBody, spill, chef } from './engine.js';
 import { lesson, UI, LOG, lessonFrame, X } from './lesson.js';
 import { audioOn, mute, snd, level } from './sound.js';
 onFrame.push(lessonFrame);
@@ -18,7 +18,7 @@ document.querySelectorAll('#pick button').forEach(b => { b.onclick = () => start
 /* ---------- input ---------- */
 const cv = $('c'); let last = null;
 const aim = e => { view.mx = e.clientX / innerWidth * 2 - 1; view.my = 1 - e.clientY / innerHeight * 2; };
-cv.addEventListener('pointerdown', e => { if (S.mode !== 'play') return; aim(e); last = [e.clientX, e.clientY]; if (e.button === 0) { S.press = true; S.click = true; } else if (e.button === 2) S.back = true; try { cv.setPointerCapture(e.pointerId); } catch { } });
+cv.addEventListener('pointerdown', e => { if (S.mode !== 'play') return; aim(e); last = [e.clientX, e.clientY]; if (e.button === 0) { S.press = true; S.click = true; markClick(); } else if (e.button === 2) S.back = true; try { cv.setPointerCapture(e.pointerId); } catch { } });
 cv.addEventListener('pointermove', e => { aim(e); if (S.press && last) { S.move += Math.hypot(e.clientX - last[0], e.clientY - last[1]); last = [e.clientX, e.clientY]; } }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { S.press = false; }); cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('wheel', e => { S.turn = (S.turn ?? 0) - clamp(e.deltaY, -60, 60) * .0035; e.preventDefault(); }, { passive: false }); addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k === 'escape') { pause(S.mode === 'play'); return; } if (S.mode !== 'play') return; view.keys[k] = 1; if (k === 'q' || (k === 's' || k === 'arrowdown') && view.shot && !e.repeat) S.back = true; if (k === 'e' && !e.repeat) S.swap = true; if (k === ' ' && !e.repeat) { S.press = S.click = true; e.preventDefault(); } if (k.startsWith('arrow')) e.preventDefault(); }); addEventListener('keyup', e => { view.keys[e.key.toLowerCase()] = 0; if (e.key === ' ') S.press = false; }); addEventListener('blur', () => { view.keys = {}; S.press = false; });
 document.querySelectorAll('#pad button').forEach(b => { b.addEventListener('pointerdown', e => { e.preventDefault(); view.keys[b.dataset.k] = 1; }); for (const n of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(n, () => { view.keys[b.dataset.k] = 0; }); });
