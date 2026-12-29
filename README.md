@@ -46,6 +46,8 @@ Then open <http://localhost:8000>. You need an internet connection, because thre
 | Right click or Q | Put it down, or step back |
 | A / D or left / right | Walk along the table |
 | W / S or up / down | Lean in over the pot or table, and back |
+| R, the Recipe button, or the sheet on the window sill | The full recipe with every quantity and step. The kitchen waits while you read |
+| Hold still with the cleaver, or use the mortar | Smash. It takes a longer press on the board, the pestle is easier |
 | Esc | Pause |
 
 It also has touch controls for phones.
@@ -58,6 +60,8 @@ It also has touch controls for phones.
 | `main.js` | Start-up, input, on-screen text and the game loop |
 | `lesson.js` | Everything your hands can do |
 | `guide.js` | The suggestions, tasting and final verdict |
+| `recipe.js` | The full recipe of each dish, on the screen and on paper |
+| `grips.js` | How the hands hold each bowl and pot |
 | `padthai.js` | The same for pad thai |
 | `salti.js` | The same for šaltibarščiai |
 | `beetplay.js` | Pressure cooking, peeling, grating, mashing and chilling |
