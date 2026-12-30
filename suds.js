@@ -1,4 +1,5 @@
 // Washing up: a hot and a cold tap, dish soap, and what happens when they meet in a bowl.
+import { sit } from './liquids.js';
 import { THREE, V, clamp, lerp, rnd, sst, TOP, S, K, items, inside, pots, litres, steam, spray, SPOUT, T, tipOf, tTo, setTool, sfx, LQ, glide } from './engine.js';
 const X = K.v;
 export const COLD = 14, WARM = 38, HOT = 60;
@@ -55,7 +56,7 @@ export function sudsStep(dt) {
     if (l > .03 && (!s || T_ < 72) && T_ > 44 && rnd() < dt * 1.6 * sst(44, 58, T_) * (1 - .6 * Math.min(1, w.foam)) && v.y < 2) steam(v.x + rnd(-.5, .5) * v.r, v.y + surfY(v) + .01, v.z + rnd(-.5, .5) * v.r, .7);
     if (w.soap > .05 || w.foam > .02 || w.m?.visible) { look(v); const y = surfY(v), vis = w.foam > .03 && l > .02; w.m.visible = vis; if (vis) { if (!w.at || Math.abs(w.at[0] - w.foam) > .012 || Math.abs(w.at[1] - y) > .0012) shape(v, w); w.m.position.y = y + .0012; w.m.rotation.z = v.wm?.rotation.z || 0; }
       const raw = w.soap * (1 - w.mix); w.blob.visible = raw > .15; if (w.blob.visible) { const r = Math.min(radAt(v, .006) * .95, .010 * Math.sqrt(raw)); w.blob.scale.set(r, 1, r); w.blob.position.y = (v.prof ? v.prof[0][1] : .004) + .0016; } }
-    if (v.wm && v !== X.tin) { const k = watLook(v); if (k && !w.own) { w.own = v.wm.material = v.wm.material.clone(); } if (w.own) { const q = k || { col: C0, op: .38 }; w.own.color.copy(q.col); w.own.opacity = q.op; } }
+    if (v.wm && v !== X.tin && !pots[v.name] && v.name !== 'sink') { const k = watLook(v), q = k ? w.soap * w.mix + w.dirt * 9 : 0; if (Math.abs(q - (w.lk || 0)) > .05 || !k !== !v.look) { w.lk = q; v.look = k && (v.con?.water || 0) > .6 * (v.wat || 0) ? { col: k.col.toArray().map(x => x * .8), hide: lerp(12, 90, clamp((k.op - .38) / .42)) } : null; sit(v); } }
   }
   for (const t of [T.scour, T.sponge]) if (t.wT) { t.wT += (22 - t.wT) * (1 - Math.exp(-dt / 22)); }
 }

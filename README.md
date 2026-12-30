@@ -28,7 +28,8 @@ Then open <http://localhost:8000>. You need an internet connection, because thre
 | --- | --- |
 | Left click | Your left hand picks up or puts down what you point at, bowls and pots too |
 | Right click | Your right hand does the same. It holds the cleaver, the ladle and the other tools, so with the cleaver it cuts |
-| Hold | Tip a bowl, pour a bottle, peel, tear, pound, stir, scrub. Move while you pour to pour a line |
+| Hold | Tip a bowl, pour a bottle, peel, tear, pound, stir, scrub. Move while you pour to pour a line. Keep holding and a bottle empties faster |
+| Click an empty bottle or bowl | Swap it for a full one from under the table. Kefir and milk come from the fridge |
 | Hold on food | Your left hand hangs over the pile. Let go to take a handful |
 | Click the red or blue tap | Hot or cold, both together are warm. It runs until you turn it off. Hold a pot, bowl or the jug under it to fill it |
 | Hold with the dish soap | Squeeze some into a bowl of water. It sinks to the bottom until something moves the water |
@@ -53,6 +54,8 @@ Then open <http://localhost:8000>. You need an internet connection, because thre
 
 It also has touch controls for phones.
 
+Every bottle, bowl and pot holds a real amount: the oil, fish sauce and dish soap are half a litre each. Whatever you pour stays where it lands, on the board, the table, the floor, the stove, in the sink or in another bowl. Oil floats on water, a full pot runs over the rim, and light food floats.
+
 ## Files
 
 | File | What it does |
@@ -76,7 +79,9 @@ It also has touch controls for phones.
 | `hands.js` | The hands |
 | `body.js` | The chef's body and arms |
 | `wear.js` | Knife marks, stains and grease you can clean |
-| `soup.js` | Liquid, colour, oil, foam and bubbles |
+| `soup.js` | Liquid, colour, oil, foam and bubbles in the pots |
+| `liquids.js` | What every bowl, bottle and the sink holds, and how it looks |
+| `pour.js` | Where poured liquid lands, what it does there and what runs over |
 | `physics.js` | How ingredients fall, pile up and float |
 | `render.js` | Lighting, shadows and focus |
 | `sound.js` | Sound, generated in code |

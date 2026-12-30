@@ -40,7 +40,7 @@ function solveAll(it) {
   for (let j = 0; j < nc; j++) { const c = pool[j]; if (c.l > 0) { c.a.hit = true; if (c.b) c.b.hit = true; } if (c.ex > 0 && c.w) { part(c.a, c.ra, c.n, c.ex / c.w); if (c.b) part(c.b, c.rb, c.n, -c.ex / c.w); } } nc = 0;
 }
 export class World {
-  constructor() { this.b = []; this.pots = []; this.boxes = []; this.kin = []; this.liqs = []; this.pairs = []; this.onSplash = null; }
+  constructor() { this.b = []; this.pots = []; this.boxes = []; this.kin = []; this.liqs = []; this.dishes = []; this.pairs = []; this.onSplash = null; }
   add(b) { this.b.push(b); return b; }
   remove(b) { const i = this.b.indexOf(b); if (i >= 0) this.b.splice(i, 1); }
   /** container of revolution: profile [[r,y],...] relative to (x,y,z), wall half thickness th */
@@ -81,6 +81,8 @@ export class World {
         if (one && L.y > b.p[1] + b.R) { /* all of it is under: the sum over its balls, in one go */ if (!was && b.v[1] < -.25) this.onSplash?.(L, b); b.liq = L; const c = Math.min(.5, 11 * h); b.v[0] += (U[0] - b.v[0]) * c; b.v[1] += (U[1] - b.v[1]) * c + G * h / b.dens; b.v[2] += (U[2] - b.v[2]) * c; b.w[0] *= 1 - c; b.w[1] *= 1 - c; b.w[2] *= 1 - c; continue; }
         for (const q of b.s) { rot(b.q, q[0], q[1], q[2], A); const y = b.p[1] + A[1], k = Math.min(1, Math.max(0, (L.y - y + q[3]) / (2 * q[3]))); if (!k) continue; if (!was && !b.liq && b.v[1] < -.25) this.onSplash?.(L, b); b.liq = L; if (!one) L.flow(b.p[0] + A[0], y, b.p[2] + A[2], U); const vx = b.v[0] + b.w[1] * A[2] - b.w[2] * A[1], vy = b.v[1] + b.w[2] * A[0] - b.w[0] * A[2], vz = b.v[2] + b.w[0] * A[1] - b.w[1] * A[0], c = Math.min(.5, 11 * h) * k * sh, gx = (U[0] - vx) * c, gy = (U[1] - vy) * c + sh * G * h * k / b.dens, gz = (U[2] - vz) * c; if (!one) { impulse(b, A[0], A[1], A[2], gx, gy, gz); continue; } fx += gx; fy += gy; fz += gz; tx += A[1] * gz - A[2] * gy; ty += A[2] * gx - A[0] * gz; tz += A[0] * gy - A[1] * gx; }
         if (one && b.liq === L) { b.v[0] += fx * b.im; b.v[1] += fy * b.im; b.v[2] += fz * b.im; invI(b, tx, ty, tz, T); b.w[0] += T[0]; b.w[1] += T[1]; b.w[2] += T[2]; } }
+      /* still liquid in a bowl on the table: light things float, the rest gets heavy and slow in it */
+      b.bath = null; if (!b.liq) for (const D of this.dishes) { const dx = b.p[0] - D.x, dz = b.p[2] - D.z; if (dx * dx + dz * dz > D.R * D.R || b.p[1] > D.y + b.R || b.p[1] < D.y0 - .01) continue; const sh = b.m / b.s.length; for (const q of b.s) { rot(b.q, q[0], q[1], q[2], A); const k = Math.min(1, Math.max(0, (D.y - b.p[1] - A[1] + q[3]) / (2 * q[3]))); if (!k) continue; b.bath = D; const vx = b.v[0] + b.w[1] * A[2] - b.w[2] * A[1], vy = b.v[1] + b.w[2] * A[0] - b.w[0] * A[2], vz = b.v[2] + b.w[0] * A[1] - b.w[1] * A[0], c = Math.min(.5, D.drag * h) * k * sh; impulse(b, A[0], A[1], A[2], -vx * c, -vy * c + sh * G * h * k / Math.max(.45, b.dens) * D.dens, -vz * c); } if (b.bath) { const k = 1 - Math.min(.6, h * 9); b.w[0] *= k; b.w[1] *= k; b.w[2] *= k; } break; }
       if (b.liq) { const lg = b.R > .05, k = 1 - Math.min(.6, h * (lg ? 14 : 3)); b.w[0] *= k; b.w[1] *= k; b.w[2] *= k; const w = Math.hypot(b.w[0], b.w[1], b.w[2]), m = lg ? 1.6 : 9; if (w > m) for (let i = 0; i < 3; i++) b.w[i] *= m / w; }
       const sp = S(b.v[0] ** 2 + b.v[1] ** 2 + b.v[2] ** 2); if (sp > 2) for (let i = 0; i < 3; i++) b.v[i] *= 2 / sp;
       b.p[0] += b.v[0] * h; b.p[1] += b.v[1] * h; b.p[2] += b.v[2] * h; spin(b, b.w[0] * h, b.w[1] * h, b.w[2] * h);
