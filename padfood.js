@@ -7,7 +7,7 @@ const DS = THREE.DoubleSide;
 
 /* rice noodles: a bundle of flat ribbons. Dry they are straight and stiff. As they soften every ribbon sinks into loops of its own.
    iO: x sauce it has drunk, y oil and chilli on it, z scorched */
-const NS = 17, NG = 48, noodleG = () => {
+const NS = 17, noodleG = (NG = 48) => {
   const P = [], R = [], I = []; for (let k = 0; k < NS; k++) for (let i = 0; i <= NG; i++) for (const w of [-1, 1]) { P.push(i / NG, w, 0); R.push(k); }
   for (let k = 0; k < NS; k++) for (let i = 0; i < NG; i++) { const a = (k * (NG + 1) + i) * 2; I.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('aR', new THREE.Float32BufferAttribute(R, 1)); g.setIndex(I); return g;
@@ -19,7 +19,7 @@ const NOODLE = `float sf_=smoothstep(.06,.62,A_.z), id_=aR, h1_=h31(vec3(id_,1.,
   l_.x+=(h2_-.5)*.036+.010*sin(a_*.8+h3_*20.); l_.z+=(h3_-.5)*.036+.010*cos(a_*.9+h1_*20.); l_.y=(h31(vec3(id_,2.,8.))-.5)*.019+.0062*sin(a_*2.1+h1_*17.+w1_)+.0028*sin(a_*5.+h2_*9.); pp_[i]=mix(d_,l_,sf_); }
  vec3 T_=normalize(pp_[2]-pp_[0]+vec3(1e-7)), up_=normalize(mix(vec3(.12*(h1_-.5),1.,.5*(h2_-.5)),vec3(sin(id_*3.+position.x*5.),1.15,cos(id_*2.+position.x*4.)),.75)), B_=normalize(cross(T_,up_)), N_=cross(B_,T_);
  tp=pp_[1]+B_*position.y*mix(.00150,.00205,sf_)-N_*position.y*position.y*.0005; objectNormal=normalize(N_+B_*position.y*.62); vNo=iO;`;
-KIND.nood = { cap: 46, geo: noodleG, dens: 1.05, mass: .010, sph: row(8, .140, .0072), vert: NOODLE,
+KIND.nood = { cap: 46, geo: () => noodleG(48), /* far away: every ribbon stays a ribbon, only with fewer bends */ far: () => noodleG(20), dens: 1.05, mass: .010, sph: row(8, .140, .0072), vert: NOODLE,
   body: `float n=fbm(vec3(vO.x*14.+vA.w*9.,vR*3.,1.)), n2=vn(vec3(vO.x*90.,vR*7.,vA.w*9.)), sf=smoothstep(.06,.62,vA.z); c=mix(mix(S(.93,.91,.83),S(.97,.96,.91),n),mix(S(.91,.89,.82),S(.97,.96,.92),n),sf); float sc=clamp(vNo.x,0.,1.); vec3 st=mix(S(.96,.82,.58),S(.97,.72,.40),smoothstep(.15,1.,sc+(n2-.5)*.30+(n-.5)*.35)); c=mix(c,st,smoothstep(.0,.30,sc)*.93); c=mix(c,S(.82,.40,.14),clamp(vNo.y,0.,1.)*.25*sc); c=mix(c,mix(S(.55,.33,.13),S(.23,.115,.045),smoothstep(.40,.95,vNo.z)),smoothstep(.62,1.02,fbm(vO*46.+vA.w*7.)*.85+n2*.12+vNo.z*.42)*smoothstep(.0,.30,vNo.z)*.80); rough=mix(.52,.27,sf)+.10*n2-.05*sc; H=.00004*n2; thin=mix(.60,.60,sf)*(1.-.35*sc);`, opts: { side: DS, clearcoat: .14, clearcoatRoughness: .30 } };
 /** the shape a soft bundle has for the physics: a loose flat nest */
 export const NEST = [[0, 0, 0, .0105], ...[0, 1, 2, 3, 4, 5].map(i => [Math.cos(i * 1.047) * .0235, (i % 2 - .5) * .003, Math.sin(i * 1.047) * .0235, .0092])];
