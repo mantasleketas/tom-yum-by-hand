@@ -75,7 +75,7 @@ export function next() {
   if (tb && !none && inside(tb).length < tb.n0 && !S.carry && !R.tool && !wk.knob && g.id !== 'fix' && !(S.raw && g.id === 'wash')) return { ...g, id: 'tub', title: TXT.tub[0], th: TXT.tub[1], why: TXT.tub[2], cue: '', t: 'fridge', l: 'Put the tub back', w: 'You have enough out. Put the lid on and slide the tub back into the fridge.', k: undefined, b: undefined };
   if (none) { const o = find(ok), f = q[1], tub = K.fridge.tubs.find(t => t.k === q[0]); if (o && isT(o.n)) return { ...g, t: o.n, l: o.v.open ? 'Take a handful' : 'Take the lid off', w: o.v.open ? `Reach in and take some ${f}.` : 'One hand holds the tub, the other lifts the lid off.', k: undefined };
     if (o && o.n !== 'plate') return { ...g, t: o.n, l: 'You have some here', w: `There ${/s$/.test(f) ? 'are' : 'is'} ${f} ${inn_(o.n)} already. Use that, no need for the fridge.`, k: o.b.kind, b: o.b }; if (tub) return { ...g, tub: tub.en, t: 'fridge', l: 'More in the fridge', w: `That is used up. Open the fridge under the table and take out the tub marked ${tub.en}.`, k: undefined }; }
-  if (g.t === 'jug' && !(X.jug.wat > .05) || S.carry === 'jug' && !(X.jug.wat > .001)) return S.tap ? { ...g, t: S.carry === 'jug' ? 'sink' : 'jug', l: S.carry === 'jug' ? 'Hold it under here' : 'Take the jug', w: 'Hold the jug under the running tap until it is full.' } : { ...g, t: 'tap', l: 'Turn the tap on', w: 'The jug is empty. Turn the tap on and hold the jug under it.' }; return g;
+  if (g.t === 'jug' && !(X.jug.wat > .05) || S.carry === 'jug' && !(X.jug.wat > .03)) return S.tap ? { ...g, t: S.carry === 'jug' ? 'sink' : 'jug', l: S.carry === 'jug' ? 'Hold it under here' : 'Take the jug', w: 'Hold the jug under the running tap until it is full.' } : { ...g, t: 'tap', l: 'Turn the tap on', w: 'The jug is empty. Turn the tap on and hold the jug under it.' }; return g;
 }
 /** it lies flat somewhere, so there is no bowl to lift */
 const low = o => ['loose', 'board', 'tray'].includes(o.n);
@@ -135,7 +135,7 @@ function next_() {
   }
   if (!g.sauce) {
     const P = pot3(), sg = P.sug + lumps(); if (P.tam < 2.7) return G('sauce', has('tama') ? 'soup' : 'tama', has('tama') ? 'Pour it in here' : 'Take the tamarind', `Three tablespoons of tamarind water into the small pot. It has ${P.tam.toFixed(1)} so far.`); if (sg < 2.6) return G('sauce', 'sug', 'Take a lump of palm sugar', `Three lumps, about a tablespoon each. It has ${Math.round(sg)}.`); if (P.fish < 1.75) return G('sauce', has('fish') ? 'soup' : 'fish', has('fish') ? 'Pour it in here' : 'Take the fish sauce', `Two tablespoons. It has ${P.fish.toFixed(1)} so far.`);
-    if (!so.knob) return G('sauce', 'knobSoup', 'A low flame', 'Low heat, only until the sugar melts.', { v: .4 }); return G('sauce', has('ladle') ? 'soup' : 'ladle', has('ladle') ? 'Stir until it melts' : 'Take the ladle', 'Hold the button and stir. Then taste it with a spoon from the tin: sour, sweet and salty at the same time.');
+    if (!so.knob) return G('sauce', 'knobSoup', 'A low flame', 'Low heat, only until the sugar melts.', { v: .4 }); return G('sauce', has('spoon') ? 'soup' : 'spoon', has('spoon') ? 'Stir until it melts' : 'Take the wooden spoon', 'Hold the button and stir. Then taste it with a spoon from the tin: sour, sweet and salty at the same time.');
   }
   if (so.knob && !N.length) return G('sauce', 'knobSoup', 'Turn it off', `The sugar has melted. ${LOG.tasted ? '' : 'Take a spoon and taste it, now is the time to change it.'}`, { v: 0 });
   if (!g.nood) {

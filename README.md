@@ -28,7 +28,12 @@ Then open <http://localhost:8000>. You need an internet connection, because thre
 | --- | --- |
 | Left click | Your left hand picks up or puts down what you point at, bowls and pots too |
 | Right click | Your right hand does the same. It holds the cleaver, the ladle and the other tools, so with the cleaver it cuts |
-| Hold | Tip a bowl, pour a bottle, peel, tear, pound, stir, scrub. Move while you pour to pour a line. Keep holding and a bottle empties faster |
+| Hold | Tip a bowl, pour a bottle, tear, pound, stir, scrub. Move while you pour to pour a line. Keep holding and a bottle empties faster |
+| Beetroot, egg or potato over the white bowl | Your hands peel it. After the first one there is a button to have the rest peeled for you |
+| Hold on the grater and pull down | Grate. The beetroot lies wherever you point |
+| Click a spill | Wipe it up with the tea towel from your apron |
+| Click the glove box by the sink | Gloves on or off. Without them beetroot stains your fingers |
+| Click the colander | Stand it in the sink, or hang it over a pot to keep the stock |
 | Click an empty bottle or bowl | Swap it for a full one from under the table. Kefir and milk come from the fridge |
 | Hold on food | Your left hand hangs over the pile. Let go to take a handful |
 | Click the red or blue tap | Hot or cold, both together are warm. It runs until you turn it off. Hold a pot, bowl or the jug under it to fill it |
@@ -41,13 +46,13 @@ Then open <http://localhost:8000>. You need an internet connection, because thre
 | Hold with the spatula in the wok | Scoop, turn and toss. Click to lift something out |
 | Hold with the scourer | Rub old grease off the pots, the stove and the tray |
 | Click the tin beside the small pot | Tasting spoons. When the water goes murky, tip it into the sink, rinse, refill and wash the spoons |
-| Click the pressure cooker lid | Put it on, then hold to turn and lock it. Hold the valve in the middle to let the steam out. It will not open under pressure |
+| Click the pressure cooker lid | Put it on, then hold to turn and lock it. Push the valve in the middle with a spoon, a ladle or a knife to let the steam out. It will not open under pressure |
 | Hold with the masher | Mash the potatoes, or anything else in a bowl |
 | Drag on the board | Push the pieces along with your hand or the cleaver. Let go over a bowl, or click one, and everything slides in |
 | Scroll, or Z / X | Turn the food on the board, to cut it the other way |
 | Q | Put it down, or step back |
 | A / D or left / right | Walk along the table |
-| W / S or up / down | Lean in over the pot or table, and back |
+| W / S or up / down | Lean in over the pot or table, and back. S also steps back with whatever is on your ladle, strainer or knife |
 | R, the Recipe button, or the sheet on the window sill | The handwritten recipe, held in your hand. Click to turn it over, scroll to bring it closer. The kitchen waits while you read |
 | Hold still with the cleaver, or use the mortar | Smash. It takes a longer press on the board, the pestle is easier |
 | Esc | Pause |

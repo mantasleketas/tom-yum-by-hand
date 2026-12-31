@@ -64,8 +64,10 @@ const SKIN = `
   float ins=smoothstep(1.02,.94,ex)*smoothstep(back-.0004,back+.0004,q.z)*smoothstep(fr+.0004,fr-.0004,q.z)*step(.001,q.y); float ed=(smoothstep(1.16,1.0,ex)*smoothstep(back-.0013,back,q.z)*smoothstep(fr+.0008,fr,q.z)*step(.001,q.y))-ins;
   c=mix(c,S(.50,.29,.21),clamp(ed,0.,1.)*.55); vec3 nc=mix(S(.82,.55,.46),S(.87,.64,.55),smoothstep(back,fr,q.z)); nc=mix(nc,S(.93,.83,.74),smoothstep(fr-.0010,fr-.0005,q.z)*.5); nc=mix(nc,S(.94,.83,.77),smoothstep(.0030,.0010,length(vec2(q.x,q.z-back))) *.6);
   c=mix(c,nc,ins); rough=mix(rough,.40,ins); H+=ins*.00030; }
+ if(uRed>.01){ /* beetroot juice: on the fingertips first, then the inside of the hand, and it stays in the creases */ float tp_=0.; for(int i=0;i<5;i++){ vec3 q=(uN[i]*vec4(vO,1.)).xyz; tp_=max(tp_,exp(-dot(q,q)/(i==0?.00090:.00062))); } float p_=fbm(vO*52.+5.), p2=fbm(vO*150.+2.), f_=max(tp_,max(smoothstep(-.070,-.120,vO.z)*(1.-.55*dors),smoothstep(.02,-.05,vO.z)*(1.-dors)*.55)); float k_=clamp(f_*(.40+1.1*p_)*uRed*1.25,0.,1.); float l_=dot(c,vec3(.35,.5,.15)); vec3 rd=mix(S(.72,.13,.26),S(.50,.03,.13),p2); c=mix(c,rd*(.45+1.9*l_),k_*.80); c=mix(c,c*vec3(.62,.30,.42),pl*k_*.6); }
  if(uDirt>.02){ float g1=smoothstep(.62-.35*uDirt,.72-.35*uDirt,fbm(vO*75.+11.)+.10*step(vO.z,-.05))*step(.02,uDirt); c=mix(c,mix(S(.40,.33,.29),S(.62,.25,.12),smoothstep(.56,.66,fbm(vO*190.))),g1*.10); rough=mix(rough,.24,uWet*.7); } else rough=mix(rough,.24,uWet*.7);
- if(uFoam>.02){ float mk=smoothstep(.055,.015,vO.z+.018*fbm(vO*60.)), f1=fbm(vO*70.+3.), bu=vn(vO*900.); float fo=smoothstep(.52-.06*uFoam,.80-.06*uFoam,f1)*uFoam*mk; c=mix(c,c*.72+.24,.40*uFoam*mk); c=mix(c,vec3(.86,.86,.85)*(.90+.12*bu),fo*.74); rough=mix(rough,.42,fo); H+=fo*(.0007+.00022*bu); }`;
+ if(uFoam>.02){ float mk=smoothstep(.055,.015,vO.z+.018*fbm(vO*60.)), f1=fbm(vO*70.+3.), bu=vn(vO*900.); float fo=smoothstep(.52-.06*uFoam,.80-.06*uFoam,f1)*uFoam*mk; c=mix(c,c*.72+.24,.40*uFoam*mk); c=mix(c,vec3(.86,.86,.85)*(.90+.12*bu),fo*.74); rough=mix(rough,.42,fo); H+=fo*(.0007+.00022*bu); }
+ if(uGlv>.5){ /* thin nitrile gloves, a little wrinkled, with a rolled cuff */ float e_=.052+.004*sin(vO.x*90.)+.003*sin(vO.y*120.), gl=step(vO.z,e_), cu=smoothstep(.0050,.0015,abs(vO.z-e_+.003)); if(gl>.5){ float w1=fbm(vec3(vO.x*70.,vO.y*70.,vO.z*32.)), w2=abs(fbm(vO*vec3(120.,120.,46.)+7.)-.5); c=mix(S(.075,.135,.225),S(.12,.20,.31),w1); c*=1.+.35*cu; rough=.66-.10*w1; H=.0005*w1*smoothstep(-.10,.03,vO.z)+.0004*smoothstep(.10,.0,w2)*smoothstep(-.14,.02,vO.z)+.0010*cu; if(uFoam>.02) c=mix(c,vec3(.80),.35*uFoam*smoothstep(.40,.62,fbm(vO*70.+3.))); rough=mix(rough,.18,uWet*.7); } }`;
 
 const POSES = {                                        // bend per joint for thumb, index, middle, ring, little
   idle: [[.08, .18, .22, 0, .30], [.26, .38, .20, .03], [.38, .50, .27, 0], [.47, .58, .31, -.03], [.52, .60, .33, -.08]],
@@ -111,7 +113,7 @@ export function capGap(p, q) {
 export const minGap = (A, B) => { let g = 9; for (const a of A) for (const b of B) { const d = capGap(a, b); if (d < g) g = d; } return g; };
 const LAG = [1, 0, 1.5, 3, 4.5];                       // fingers do not close all at once: the index leads, the little finger trails
 export function makeHands(scene) {
-  const u = { uN: { value: nails }, uJ: { value: joints }, uDirt: { value: 0 }, uFoam: { value: 0 }, uWet: { value: 0 } };
+  const u = { uN: { value: nails }, uJ: { value: joints }, uDirt: { value: 0 }, uFoam: { value: 0 }, uWet: { value: 0 }, uRed: { value: 0 }, uGlv: { value: 0 } };
   const geo = build(); { /* inside the sleeve the arm gets thinner, so no skin comes through the cloth when the elbow folds */ const P = geo.attributes.position; let cx = 0, cy = 0, n = 0; for (let i = 0; i < P.count; i++) if (P.getZ(i) > .19) { cx += P.getX(i); cy += P.getY(i); n++; } cx /= n || 1; cy /= n || 1; for (let i = 0; i < P.count; i++) { const k = cl((P.getZ(i) - .178) / .034, 0, 1), q = 1 - .38 * k * k * (3 - 2 * k); if (k) P.setXY(i, cx + (P.getX(i) - cx) * q, cy + (P.getY(i) - cy) * q); } }
   const mat = foodMat(SKIN, u, { sheen: .25, sheenColor: new THREE.Color(.8, .3, .2), sheenRoughness: .5 });
   const one = side => {

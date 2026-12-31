@@ -45,6 +45,8 @@ float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),
   mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm(vec3 p){p+=40.;return vn(p)*.5+vn(p*2.03)*.25+vn(p*4.1)*.15+vn(p*8.3)*.1;}
+/* the order in which skin comes off: strip after strip round the piece (c), along each strip (t from 0 to 1), n strips */
+float pOrd(vec2 c,float t,float n){ return (floor(fract(atan(c.y,c.x)/6.2831853+1.)*n)+clamp(t,0.,.999))/n; }
 float prR(float s){ return .0098*(s<.12?.80+s*1.7:1.02-.72*pow(max(s-.12,0.),1.25)); }
 vec3 S(float r,float g,float b){return pow(vec3(r,g,b),vec3(2.2));}
 float dots(vec3 p,float k){ float a=vn(p*k), b=vn(p*k*1.9+7.); return smoothstep(.60,.78,a)*.75+smoothstep(.66,.8,b)*.45; }

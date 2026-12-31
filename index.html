@@ -30,6 +30,8 @@ h1,h2{font-family:Chonburi,Georgia,serif;font-weight:400;margin:0;text-wrap:bala
 #ff{background:var(--leaf)!important}#ff.on{background:#f3b43a!important;color:var(--ink)}
 #note{position:fixed;left:50%;top:22px;transform:translateX(-50%);max-width:min(88vw,430px);background:var(--ink);color:var(--on);padding:11px 17px;border-radius:3px;font-weight:600}#note.bad{background:var(--red)}
 #tip{position:fixed;left:0;top:0;pointer-events:none;background:#2a1d14e0;color:var(--on);font-weight:600;font-size:14.5px;padding:4px 10px 5px;border-radius:3px;white-space:pre}
+#prs{background:#2a1d14d9;color:var(--on);border-radius:3px;padding:8px 14px 10px;font-weight:600;font-size:14.5px;width:176px}#prs i{display:block;position:relative;height:9px;margin-top:6px;background:#fff3;border-radius:3px;overflow:hidden}#prs u{position:absolute;right:0;top:0;bottom:0;width:15%;background:#4f9a63}#prs b{position:absolute;left:0;top:0;bottom:0;width:100%;background:#f3b43a;transform-origin:0 0}
+#cap{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;color:var(--on);pointer-events:none;text-shadow:0 2px 10px #000c,0 0 40px #000a;animation:cap 3.6s both}#cap b{display:block;font:400 clamp(34px,5vw,54px) Chonburi,Georgia,serif}#cap span{font-weight:600;font-size:18px}@keyframes cap{0%{opacity:0}14%,72%{opacity:1}100%{opacity:0}}
 #clk{white-space:pre-line;font-size:14.5px;text-align:right}#help{background:var(--leaf)!important}
 #pad{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,52px);gap:6px}#pad button{height:52px;background:#2a1d14b8;color:var(--on);border-radius:4px;font-size:20px}
 .sheet{position:fixed;inset:0;display:grid;align-items:center;justify-items:start;overflow:auto;padding:28px clamp(18px,6vw,84px);background:linear-gradient(90deg,#24160cd9,#24160c80 46%,#24160c00 74%)}
@@ -44,7 +46,7 @@ h1,h2{font-family:Chonburi,Georgia,serif;font-weight:400;margin:0;text-wrap:bala
 #hud.rd>:not(#card){display:none!important}
 @media(max-width:1000px){#hud.rd #card{display:none}}
 @media(max-width:640px){#card{width:auto;right:78px;padding:10px 13px 11px;font-size:15px;line-height:1.35}#card h2{font-size:19px;margin:0 0 4px}#why,#cue{display:none}#card.open #why,#card.open #cue{display:block}#clk,#ff{position:fixed;right:12px;font-size:13.5px}#clk{bottom:calc(74px + env(safe-area-inset-bottom))}#ff{bottom:calc(20px + env(safe-area-inset-bottom))}#card::after{content:'Tap for why';display:block;margin-top:6px;color:var(--leaf);font-weight:600;font-size:14px}#card.open::after{content:'Tap to close'}.sheet{padding:16px;justify-items:center}.sheet>div{padding:22px 20px}#hint{bottom:calc(150px + env(safe-area-inset-bottom));font-size:16px}#rec ul{columns:1}#side{right:12px}#side button{padding:8px 10px;font-size:14px}}
-@media(max-width:640px){#note{top:auto;bottom:calc(200px + env(safe-area-inset-bottom));width:max-content}}@media(pointer:coarse){#tip{display:none}}
+@media(min-width:641px) and (max-width:1330px){#note{left:calc(50% + 55px)}}@media(max-width:640px){#note{top:auto;bottom:calc(200px + env(safe-area-inset-bottom));width:max-content}}@media(pointer:coarse){#tip{display:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
@@ -54,8 +56,8 @@ h1,h2{font-family:Chonburi,Georgia,serif;font-weight:400;margin:0;text-wrap:bala
   <section id="card" aria-live="polite"><div class="n"><span id="cN"></span><span id="cT" lang="th"></span></div><h2 id="cH"></h2><p id="cW"></p><p id="cue"></p><p id="why"></p></section>
   <button id="tag" hidden><span></span><i></i></button>
   <div id="hint"><span></span><div id="bar" hidden><b></b></div></div>
-  <div id="side"><button id="pz">Pause</button><button id="rc">Recipe</button><button id="fr">Fridge</button><button id="back" hidden></button><button id="sw" hidden></button><button id="help" hidden>Peel the rest for me</button><div id="clk" hidden></div><button id="ff" hidden>Fast forward</button></div>
-  <div id="note" role="status" hidden></div><div id="fl" hidden><b>On your tongue</b><div id="flr"></div></div><div id="tip" hidden></div>
+  <div id="side"><button id="pz">Pause</button><button id="rc">Recipe</button><button id="fr">Fridge</button><button id="back" hidden></button><button id="sw" hidden></button><button id="help" hidden>Peel the rest for me</button><div id="clk" hidden></div><div id="prs" hidden><span>Pressure</span><i><u></u><b></b></i></div><button id="ff" hidden>Fast forward</button></div>
+  <div id="cap" hidden><b></b><span></span></div><div id="note" role="status" hidden></div><div id="fl" hidden><b>On your tongue</b><div id="flr"></div></div><div id="tip" hidden></div>
   <div id="pad" hidden><span></span><button data-k="w" aria-label="Lean in">▲</button><span></span><button data-k="a" aria-label="Left">◀</button><button data-k="s" aria-label="Step back">▼</button><button data-k="d" aria-label="Right">▶</button></div>
 </div>
 <div class="sheet" id="menu"><div>
